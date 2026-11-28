@@ -4,10 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sort Rush: Save the Creek</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito+Sans:opsz,wght@6..12,600;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2318314a'/%3E%3Cpath d='M50 12C30 10 17 19 17 33c0 8 6 13 13 13 14 0 21-15 20-34Z' fill='%2352c66b'/%3E%3Cpath d='M14 54 36 30' stroke='%23ffdc66' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
+  @font-face {
+    font-family: 'Bungee'; font-style: normal; font-weight: 400; font-display: swap;
+    src: url('assets/fonts/bungee-latin.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Nunito Sans'; font-style: normal; font-weight: 600 900; font-display: swap;
+    src: url('assets/fonts/nunito-sans-latin.woff2') format('woff2');
+  }
   :root {
     --sky-top: #FFD966;
     --sky-bottom: #FFF6DD;
@@ -376,7 +382,7 @@
   h1.title { font-size: clamp(2.4rem, 11vw, 3.35rem); letter-spacing: .025em; color: var(--navy); text-shadow: 0 4px 0 rgba(255,255,255,.78); }
   h1.title span { color: #eb5a3c; }
   .screen { gap: 16px; }
-  #startScreen::before { content: 'CREEK RANGER EDITION'; color: #176580; background: rgba(255,255,255,.72); border: 2px solid rgba(23,101,128,.16); border-radius: 999px; padding: 6px 12px; font-size: .64rem; font-weight: 900; letter-spacing: .1em; }
+  #startScreen::before { content: none; }
   .subtitle { color: #18314a; opacity: 1; line-height: 1.45; font-weight: 800; }
   .start-copy { background: rgba(255,253,245,.78); border: 2px solid rgba(24,49,74,.12); border-radius: 18px; box-shadow: 0 3px 0 rgba(24,49,74,.12); padding: 10px 14px; text-shadow: 0 1px rgba(255,255,255,.9); }
   .control-hint { font-size: .86rem !important; font-weight: 900; max-width: 350px; text-shadow: 0 1px rgba(255,255,255,.85); }
@@ -696,6 +702,191 @@
   }
   @media (min-width:600px) and (orientation:portrait) and (max-height:700px) { :root { --item-size:92px; } #creek { height:78px; } .bin { min-height:100px; } }
   @media (prefers-reduced-motion: reduce) { #creekFish::before { animation:none; } }
+
+  /* ---------- Two modes + tablet-first game shell ---------- */
+  #app { -webkit-touch-callout: none; user-select: none; }
+  #gameScreen { gap: 0; }
+  button { touch-action: manipulation; }
+  #startScreen { overflow: auto; padding: clamp(22px, 4vh, 44px) clamp(18px, 4vw, 42px); }
+  .start-layout {
+    width: min(920px, 100%);
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(280px, .92fr);
+    align-items: center;
+    gap: clamp(20px, 4vw, 46px);
+  }
+  .start-brand { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 12px; }
+  .ranger-tag {
+    display: inline-flex; align-items: center; gap: 7px; color: #176580;
+    background: rgba(255,255,255,.72); border: 2px solid rgba(23,101,128,.16);
+    border-radius: 999px; padding: 6px 12px; font-size: .66rem; font-weight: 900;
+    letter-spacing: .11em;
+  }
+  .ranger-tag svg { width: 17px; height: 17px; }
+  .start-brand h1.title { font-size: clamp(2.65rem, 7vw, 4.5rem); line-height: .98; }
+  .start-brand .subtitle { max-width: 430px; font-size: .98rem; }
+  .start-brand #bestLine { margin-top: 2px; }
+  .start-brand .legend { margin-top: 8px; max-width: 410px; }
+  .mode-picker { width: 100%; }
+  .picker-label { margin: 0 0 10px; color: #176580; font-size: .7rem; font-weight: 900; letter-spacing: .13em; text-align: center; }
+  .mode-options { display: grid; gap: 14px; }
+  .mode-card {
+    position: relative; display: grid; grid-template-columns: 58px minmax(0, 1fr);
+    grid-template-rows: auto auto auto; column-gap: 14px; row-gap: 3px;
+    width: 100%; min-height: 146px; padding: 18px; text-align: left;
+    color: #18314a; background: rgba(255,253,245,.94); border: 3px solid rgba(24,49,74,.12);
+    border-radius: 22px; box-shadow: 0 7px 0 rgba(24,49,74,.17), 0 15px 25px rgba(24,49,74,.10);
+    cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  .mode-card:active { transform: translateY(5px); box-shadow: 0 2px 0 rgba(24,49,74,.17); }
+  .mode-card.kid { border-color: rgba(50,131,76,.48); }
+  .mode-card.rush { background: #18314a; color: #fff; border-color: #ffca48; box-shadow: 0 7px 0 #0b2033, 0 15px 25px rgba(24,49,74,.2); }
+  .mode-art {
+    grid-row: 1 / 4; width: 58px; height: 58px; border-radius: 17px;
+    display: grid; place-items: center; background: #e2f1d7; align-self: center;
+  }
+  .rush .mode-art { background: #ffca48; }
+  .mode-art svg { width: 38px; height: 38px; }
+  .mode-kicker { font-size: .58rem; font-weight: 900; letter-spacing: .12em; opacity: .7; }
+  .mode-name { font-family: 'Bungee', cursive; font-size: 1.02rem; line-height: 1.2; }
+  .mode-desc { font-size: .77rem; font-weight: 800; line-height: 1.35; opacity: .82; }
+  .mode-meta { margin-top: 7px; font-size: .6rem; font-weight: 900; letter-spacing: .07em; opacity: .7; }
+  .mode-best { position: absolute; right: 14px; top: 12px; font-size: .58rem; font-weight: 900; opacity: .65; }
+  #howButton { margin-top: 20px; }
+  @media (hover: hover) and (pointer: fine) {
+    .mode-card:hover { transform: translateY(-3px); border-color: #ffca48; }
+    .mode-card.rush:hover { box-shadow: 0 10px 0 #0b2033, 0 20px 30px rgba(24,49,74,.24); }
+    .bin:hover { filter: brightness(1.08); }
+  }
+
+  /* A scalable, layered vector landscape stays sharp on tablet retina screens. */
+  #field { touch-action: none; background: linear-gradient(180deg, #7bc8e9, #d9efcf); }
+  .scene-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scene-vignette { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.08), transparent 55%, rgba(25,83,59,.10)); }
+  .scene-pollen {
+    position: absolute; inset: 0; opacity: .55;
+    background-image: radial-gradient(circle, rgba(255,255,255,.95) 0 1.5px, transparent 2.5px), radial-gradient(circle, rgba(255,236,154,.9) 0 1px, transparent 2px);
+    background-size: 73px 61px, 109px 83px; animation: pollenDrift 14s linear infinite alternate;
+  }
+  @keyframes pollenDrift { from { transform: translate(0, 5px); } to { transform: translate(24px, -12px); } }
+  .svg-cloud { animation: cloudFloat 13s ease-in-out infinite alternate; }
+  .svg-cloud.slow { animation-duration: 19s; animation-delay: -7s; }
+  @keyframes cloudFloat { from { transform: translateX(-10px); } to { transform: translateX(22px); } }
+  .water-ripple { fill: none; stroke: rgba(255,255,255,.48); stroke-width: 3; stroke-linecap: round; animation: rippleSlide 5s linear infinite; }
+  .water-ripple:nth-child(2) { animation-delay: -2s; }
+  .water-ripple:nth-child(3) { animation-delay: -3.5s; }
+  @keyframes rippleSlide { from { transform: translateX(-18px); opacity: .15; } 50% { opacity: .8; } to { transform: translateX(24px); opacity: .15; } }
+
+  #comboBadge { top: 10px; }
+  #missionBanner { justify-content: center; gap: 7px; }
+  #modeLabel { color: #9ed9ed; font-size: .68em; letter-spacing: .09em; }
+  #missionName { display: inline-block; max-width: 70%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item { cursor: grab; pointer-events: auto; transition: opacity .16s ease, filter .16s ease; }
+  .item:active { cursor: grabbing; }
+  .item.waiting { opacity: .62; filter: saturate(.72); }
+  #app[data-mode="rush"] .item.active { box-shadow: 0 0 0 4px #fff, 0 0 0 8px #ffca48, 0 8px 0 rgba(24,49,74,.24), 0 15px 22px rgba(24,49,74,.2); }
+  .item.urgent { animation: urgentPulse .48s ease-in-out infinite alternate; }
+  @keyframes urgentPulse {
+    from { box-shadow: 0 0 0 3px rgba(236,90,59,.65), 0 8px 0 rgba(24,49,74,.24); }
+    to { box-shadow: 0 0 0 7px rgba(236,90,59,.95), 0 0 24px rgba(236,90,59,.7), 0 8px 0 rgba(24,49,74,.24); }
+  }
+  #binsRow { align-items: stretch; }
+  .bin { min-height: 108px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-transform: uppercase; letter-spacing: .055em; }
+  .bin-mark { width: 44px; height: 44px; margin-bottom: 5px; }
+  .bin.selected { outline: 3px solid rgba(255,255,255,.95); }
+  .bin.hint-good { outline: 4px solid #ffdc66; outline-offset: 3px; }
+  #creek { overflow: hidden; }
+  .creek-water { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .7; pointer-events: none; }
+  #creek .muck { z-index: 2; }
+  #creek-label { position: relative; z-index: 3; }
+  #creekBubbles, #creekFish { z-index: 3; }
+  #controls { align-items: stretch; }
+  #controls .ctrl-btn { min-height: 64px; border-radius: 17px; }
+  #btnSwitch { display: none; flex: 0 0 82px; min-width: 76px; padding: 8px; font-size: .65rem; line-height: 1.25; color: #18314a; background: #ffdc66; }
+  #app[data-mode="rush"] #btnSwitch { display: block; }
+  #app[data-mode="rush"] #btnDrop { background: #ec5a3b; box-shadow: 0 4px 0 #a93a2a; }
+  #app[data-mode="rush"] #coachHint { display: none; }
+
+  @media (max-width: 600px) {
+    :root { --item-size: 88px; }
+    .start-layout { grid-template-columns: 1fr; gap: 22px; }
+    .start-brand { align-items: center; text-align: center; }
+    .start-brand .subtitle { max-width: 340px; }
+    .mode-card { min-height: 132px; padding: 15px; grid-template-columns: 50px minmax(0, 1fr); column-gap: 12px; }
+    .mode-art { width: 50px; height: 50px; }
+    .mode-art svg { width: 34px; height: 34px; }
+    #hud { padding: 8px 8px 5px; gap: 5px; }
+    .hud-block { min-width: 60px; padding: 5px 8px; font-size: .9rem; }
+    .hud-icon-btn { min-width: 42px; min-height: 42px; }
+    #missionBanner { margin: 3px 8px 6px; min-height: 34px; font-size: .7rem; }
+    #fitGuide { top: 56px; right: 8px; font-size: .49rem; }
+    #comboBadge { top: 10px; }
+    .bin { min-height: 94px; font-size: .56rem; letter-spacing: .02em; }
+    .bin-mark { width: 35px; height: 35px; }
+    #controls { gap: 6px; padding: 8px 8px calc(10px + env(safe-area-inset-bottom, 0px)); }
+    #controls .ctrl-btn { min-width: 54px; min-height: 60px; padding: 10px; }
+    #btnSwitch { flex-basis: 64px; min-width: 58px; font-size: .55rem; }
+    #btnDrop { font-size: .84rem; }
+  }
+  @media (min-width: 600px) and (orientation: portrait) {
+    #app { width: min(100%, 920px); max-width: 920px; height: 100dvh; max-height: none; border: 0; border-radius: 0; }
+    #startScreen { padding-inline: clamp(28px, 7vw, 72px); }
+    #field { margin-inline: 14px; width: calc(100% - 28px); }
+    #binsRow { padding-inline: 14px; gap: 12px; }
+    .bin { min-height: 122px; font-size: .76rem; }
+    .bin-mark { width: 48px; height: 48px; }
+    #controls { padding-inline: 18px; }
+    #controls .ctrl-btn { min-height: 72px; }
+  }
+  @media (min-width: 700px) and (max-width: 899px) and (orientation: landscape) {
+    #app { width: 100%; max-width: none; height: 100dvh; max-height: none; border: 0; border-radius: 0; }
+  }
+  @media (min-width: 900px) and (orientation: landscape) {
+    #app { width: min(1120px, 100%); max-width: 1120px; height: 100dvh; max-height: 900px; border-width: 6px; border-radius: 26px; }
+    #startScreen { padding: 26px 44px; }
+    .start-layout { grid-template-columns: minmax(0, 1fr) minmax(340px, .9fr); gap: 54px; }
+    #hud { padding: 10px 20px 6px; gap: 12px; }
+    .hud-block { min-width: 94px; padding: 7px 15px; }
+    #missionBanner { margin: 4px 20px 8px; min-height: 40px; }
+    #field { margin-inline: 16px; width: calc(100% - 32px); }
+    #binsRow { gap: 12px; padding: 10px 16px 0; }
+    .bin { min-height: 106px; font-size: .72rem; }
+    #creek { height: 82px; margin-inline: 16px; width: calc(100% - 32px); }
+    #controls { gap: 14px; padding: 10px 18px calc(14px + env(safe-area-inset-bottom, 0px)); }
+    #controls .ctrl-btn { min-height: 68px; }
+    #btnDrop { max-width: 380px; }
+  }
+  @media (max-height: 700px) and (orientation: landscape) {
+    :root { --item-size: 76px; }
+    #app { height: 100dvh; max-height: none; border: 0; border-radius: 0; }
+    #startScreen { justify-content: flex-start; padding: 16px 24px; }
+    .start-layout { grid-template-columns: minmax(0, .9fr) minmax(330px, 1.1fr); gap: 28px; }
+    .start-brand h1.title { font-size: 2.5rem; }
+    .start-brand .subtitle { font-size: .82rem; }
+    .start-brand .legend { margin-top: 2px; }
+    .mode-card { min-height: 112px; padding: 12px; }
+    .mode-options { gap: 10px; }
+    #howButton { margin-top: 12px; padding-block: 8px; }
+    #hud { padding: 5px 12px 3px; }
+    .hud-block { padding: 3px 10px; min-width: 76px; font-size: .86rem; }
+    .hud-icon-btn { min-width: 40px; min-height: 40px; }
+    #timeBarWrap { height: 6px; }
+    #missionBanner { min-height: 28px; margin: 3px 12px 5px; font-size: .65rem; }
+    #fitGuide { top: 48px; }
+    #coachHint { margin-top: 3px; padding: 4px 8px; font-size: .66rem; }
+    #binsRow { padding: 6px 10px 0; gap: 8px; }
+    .bin { min-height: 72px; padding: 7px 2px 4px; font-size: .55rem; }
+    .bin-mark { width: 29px; height: 29px; margin-bottom: 1px; }
+    #creek { height: 46px; margin: 4px 10px 0; width: calc(100% - 20px); border-width: 2px; }
+    #controls { padding: 6px 10px calc(7px + env(safe-area-inset-bottom, 0px)); gap: 8px; }
+    #controls .ctrl-btn { min-height: 48px; padding: 6px 10px; font-size: .9rem; line-height: 1.1; }
+    #btnDrop { font-size: .82rem; }
+    #btnSwitch { flex-basis: 70px; min-width: 66px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scene-pollen, .svg-cloud, .water-ripple, .item.urgent { animation: none; }
+    .mode-card { transition: none; }
+  }
 </style>
 </head>
 <body>
@@ -703,38 +894,102 @@
 
   <!-- START SCREEN -->
   <div class="screen" id="startScreen">
-    <h1 class="title">SORT <span>RUSH</span></h1>
-    <p class="subtitle start-copy">Start with simple sorting, then rotate each shaped piece until it fits its target bin. Keep the creek clean.</p>
-    <div class="legend">
-      <div class="legend-item"><span class="legend-dot" style="background:var(--landfill)"></span>Landfill</div>
-      <div class="legend-item"><span class="legend-dot" style="background:var(--recycling)"></span>Recycling</div>
-      <div class="legend-item"><span class="legend-dot" style="background:var(--compost)"></span>Compost</div>
-      <div class="legend-item"><span class="legend-dot" style="background:var(--electronic)"></span>Electronic</div>
+    <div class="start-layout">
+      <div class="start-brand">
+        <div class="ranger-tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 4C11 3 5 7 5 13a6 6 0 0 0 6 6c6 0 9-7 9-15Z"/><path d="M4 21 15 10"/></svg>
+          CREEK RANGER EDITION
+        </div>
+        <h1 class="title">SORT <span>RUSH</span></h1>
+        <p class="subtitle start-copy">Pick your pace. Match each piece to its bin, turn it to fit, and keep the creek clean.</p>
+        <div class="legend" aria-label="Waste categories">
+          <div class="legend-item"><span class="legend-dot" style="background:var(--landfill)"></span>Landfill</div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--recycling)"></span>Recycling</div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--compost)"></span>Compost</div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--electronic)"></span>E-Waste</div>
+        </div>
+        <div id="bestLine">KIDS BEST: 0</div>
+      </div>
+      <div class="mode-picker">
+        <p class="picker-label">CHOOSE YOUR CHALLENGE</p>
+        <div class="mode-options">
+          <button class="mode-card kid" id="startBtn" aria-label="Start Kid Explorer mode">
+            <span class="mode-best" id="kidBest">BEST 0</span>
+            <span class="mode-art" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="#28653c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 40V23"/><path d="M24 27C13 27 8 20 8 11c11 0 18 6 16 16Z" fill="#79bd67"/><path d="M24 22C24 11 31 6 41 6c0 11-6 18-17 16Z" fill="#a9d97c"/><path d="M14 40h20"/></svg>
+            </span>
+            <span class="mode-kicker">KIDS • SUPPORTED</span>
+            <span class="mode-name">KID EXPLORER</span>
+            <span class="mode-desc">One piece at a time, clear hints, and a gentler landing zone.</span>
+            <span class="mode-meta">90 SEC · HINTS ON · 6 MISSES</span>
+          </button>
+          <button class="mode-card rush" id="rushStartBtn" aria-label="Start Rush Racer mode for young adults">
+            <span class="mode-best" id="rushBest">BEST 0</span>
+            <span class="mode-art" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="#18314a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m27 5-15 23h11l-2 15 15-24H25Z" fill="#fff3b0"/><path d="M9 10h7M7 17h5"/></svg>
+            </span>
+            <span class="mode-kicker">YOUNG ADULT • HARD</span>
+            <span class="mode-name">RUSH RACER</span>
+            <span class="mode-desc">Two falling pieces, faster turns, tricky trash, and fewer answers.</span>
+            <span class="mode-meta">75 SEC · SWITCH PIECES · 6 MISSES</span>
+          </button>
+        </div>
+      </div>
     </div>
-    <button class="big-btn" id="startBtn">START</button>
-    <button class="btn-secondary" id="howBtn">HOW TO PLAY</button>
-    <div id="bestLine">BEST: 0</div>
-    <p class="subtitle control-hint">Tap a bin, or use ← → and space to drop. ↑ spins for fun.</p>
+    <button class="btn-secondary" id="howButton">HOW TO PLAY</button>
   </div>
 
   <!-- GAME SCREEN -->
   <div class="screen hidden" id="gameScreen" style="padding:0; justify-content:flex-start;">
     <div id="hud" style="width:100%;">
       <div class="hud-block"><span class="hud-label">SCORE</span><span id="scoreVal" aria-live="polite" aria-atomic="true">0</span></div>
-      <div class="hud-block"><span class="hud-label">TIME</span><span id="timeVal">60</span></div>
-      <div class="hud-block"><span class="hud-label">CREEK</span><span id="missVal">0/8</span></div>
+      <div class="hud-block"><span class="hud-label">TIME</span><span id="timeVal">90</span></div>
+      <div class="hud-block"><span class="hud-label">CREEK</span><span id="missVal">0/6</span></div>
       <button class="hud-icon-btn" id="btnPause" aria-label="Pause game">⏸</button>
       <button class="hud-icon-btn" id="btnMute" aria-label="Toggle sound">♪</button>
     </div>
     <div id="timeBarWrap" aria-hidden="true"><div id="timeBarTrack"><div id="timeBar"></div></div></div>
-    <div id="comboBadge">Combo x1</div>
     <div id="fitGuide" class="hidden" aria-live="polite"></div>
     <div id="coachHint" class="hidden" aria-live="polite"></div>
-    <div id="missionBanner">SORT THIS:<strong id="missionName">READY</strong></div>
+    <div id="missionBanner"><span id="modeLabel">KIDS · SORT THIS:</span><strong id="missionName" aria-live="polite">READY</strong></div>
     <div id="field">
       <div class="game-scene" aria-hidden="true">
-        <div class="scene-mountains"></div><div class="scene-sun"></div><div class="scene-cloud"></div><div class="scene-cloud two"></div><div class="scene-birds"></div><div class="scene-pines"></div><div class="scene-hills"></div><div class="scene-reeds"></div><div class="scene-pebbles"></div><div class="scene-motes"></div>
+        <svg class="scene-art" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="sceneSky" x2="0" y2="1"><stop stop-color="#65bce4"/><stop offset=".62" stop-color="#c8ebea"/><stop offset="1" stop-color="#f9edc1"/></linearGradient>
+            <linearGradient id="sceneMountain" x2="0" y2="1"><stop stop-color="#91b7cd"/><stop offset="1" stop-color="#668fa9"/></linearGradient>
+            <linearGradient id="sceneMeadow" x2="0" y2="1"><stop stop-color="#b4dc83"/><stop offset="1" stop-color="#76ad5c"/></linearGradient>
+            <linearGradient id="sceneRiver" x2="1" y2="0"><stop stop-color="#8ad9dc"/><stop offset=".5" stop-color="#48b5c8"/><stop offset="1" stop-color="#268fae"/></linearGradient>
+            <radialGradient id="sceneSun"><stop stop-color="#fff9cf"/><stop offset=".55" stop-color="#ffe391"/><stop offset="1" stop-color="#ffca48"/></radialGradient>
+          </defs>
+          <rect width="1000" height="500" fill="url(#sceneSky)"/>
+          <circle cx="835" cy="84" r="76" fill="#ffe7a0" opacity=".22"/>
+          <circle cx="835" cy="84" r="43" fill="url(#sceneSun)"/>
+          <g fill="#fff" opacity=".88">
+            <g class="svg-cloud"><ellipse cx="148" cy="94" rx="63" ry="19"/><circle cx="127" cy="80" r="25"/><circle cx="169" cy="78" r="30"/><circle cx="196" cy="94" r="18"/></g>
+            <g class="svg-cloud slow"><ellipse cx="635" cy="148" rx="48" ry="14"/><circle cx="618" cy="137" r="19"/><circle cx="650" cy="134" r="23"/><circle cx="673" cy="146" r="14"/></g>
+          </g>
+          <g fill="none" stroke="#41677a" stroke-width="3" stroke-linecap="round" opacity=".6"><path d="M397 88q8-8 16 0q8-8 16 0"/><path d="M449 111q6-6 12 0q6-6 12 0"/></g>
+          <path d="M0 282 120 167l66 68 122-151 130 157 94-103 127 119 105-142 136 144 100-78v219H0Z" fill="#a9c8d7" opacity=".75"/>
+          <path d="m93 197 27-30 66 68 122-151 82 99-49-28-33 48-34-21-31 75-54-18Zm494-14 127 119 105-142 80 85-57-24-28 36-29-14-25 40-57-16Z" fill="#eef7f5" opacity=".8"/>
+          <path d="M0 305 130 213l92 77 131-105 123 116 116-91 148 101 108-88 152 94v183H0Z" fill="url(#sceneMountain)"/>
+          <path d="M0 332q111-84 223-25t215 4q116-78 239-20t323-2v211H0Z" fill="#69976a"/>
+          <g fill="#3f7753">
+            <path d="m44 318 25-57 25 57h-15l20 38H39l20-38Z"/><path d="m111 305 20-48 21 48h-13l17 34h-50l18-34Z"/>
+            <path d="m797 306 27-65 27 65h-16l23 43h-68l23-43Z"/><path d="m882 296 21-52 22 52h-13l18 38h-53l18-38Z"/>
+            <path d="m932 320 25-61 26 61h-15l21 39h-63l20-39Z"/>
+          </g>
+          <path d="M0 365q143-70 300-25t310 4q191-77 390-9v165H0Z" fill="url(#sceneMeadow)"/>
+          <path d="M469 500c21-78 144-93 130-151-10-43-78-53-60-91 13-27 57-28 66-53-4 42-51 48-36 76 24 45 101 55 107 111 5 48-67 72-69 108Z" fill="url(#sceneRiver)"/>
+          <g fill="none" stroke="#d8f5ee" stroke-width="4" stroke-linecap="round" opacity=".7"><path class="water-ripple" d="M526 422q30-10 59 0"/><path class="water-ripple" d="M516 453q42-13 86 0"/><path class="water-ripple" d="M544 336q22-8 44 0"/></g>
+          <g fill="#5e984f"><ellipse cx="93" cy="406" rx="57" ry="20"/><ellipse cx="180" cy="430" rx="73" ry="22"/><ellipse cx="834" cy="399" rx="82" ry="23"/><ellipse cx="929" cy="443" rx="71" ry="21"/></g>
+          <g stroke="#397447" stroke-width="5" stroke-linecap="round"><path d="M87 433q-4-40-18-61m18 61q8-48 23-68m-23 68q-20-28-35-32m35 32q22-25 39-29"/><path d="M874 425q-2-42-17-63m17 63q9-45 23-61m-23 61q-18-27-33-31"/></g>
+          <g fill="#f4e7bf" opacity=".9"><ellipse cx="284" cy="450" rx="10" ry="4"/><ellipse cx="324" cy="471" rx="6" ry="3"/><ellipse cx="755" cy="447" rx="9" ry="4"/></g>
+        </svg>
+        <div class="scene-vignette"></div>
+        <div class="scene-pollen"></div>
       </div>
+      <div id="comboBadge">Combo x1</div>
       <div id="laneGuide" aria-hidden="true"></div>
       <div id="fitGhost" aria-hidden="true"></div>
       <div id="dropGhost" aria-hidden="true"></div>
@@ -745,11 +1000,16 @@
       <button class="bin compost" data-bin="compost" aria-label="Drop in compost"><img class="bin-mark" src="assets/bins/compost.png" alt="">Compost</button>
       <button class="bin electronic" data-bin="electronic" aria-label="Drop in electronic waste"><img class="bin-mark" src="assets/bins/electronic.png" alt="">E-Waste</button>
     </div>
-    <div id="creek"><div class="muck" id="muck"></div><div id="creekBubbles" aria-hidden="true"></div><div id="creekFish" aria-hidden="true"></div><span id="creek-label">THE CREEK</span></div>
+    <div id="creek">
+      <div class="muck" id="muck"></div>
+      <svg class="creek-water" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><g><path class="water-ripple" d="M20 24h95m75 13h130m85-16h92m75 18h145m65-16h108"/><path class="water-ripple" d="M-10 70h120m80-14h85m95 18h150m75-17h120m90 17h150"/></g></svg>
+      <div id="creekBubbles" aria-hidden="true"></div><div id="creekFish" aria-hidden="true"></div><span id="creek-label">THE CREEK</span>
+    </div>
     <div id="controls">
       <button class="ctrl-btn" id="btnLeft" aria-label="Move left">◀</button>
       <button class="ctrl-btn" id="btnRotate" aria-label="Rotate item to fit">⟳</button>
       <button class="ctrl-btn" id="btnRight" aria-label="Move right">▶</button>
+      <button class="ctrl-btn" id="btnSwitch" aria-label="Switch to the next falling piece">SWITCH<br>⇄</button>
       <button class="ctrl-btn" id="btnDrop" aria-label="Drop item fast">DROP ⬇</button>
     </div>
   </div>
@@ -787,8 +1047,10 @@
       <span>FINAL SCORE</span>
       <div id="finalScore">0</div>
       <span id="bestStats">BEST 0</span>
+      <span id="runStats">0 SORTED · 0 BEST COMBO</span>
     </div>
     <button class="big-btn" id="retryBtn">PLAY AGAIN</button>
+    <button class="btn-secondary" id="menuBtn">CHOOSE MODE</button>
   </div>
 
 </div>
@@ -796,6 +1058,10 @@
 <script>
 (function(){
   const LANES = ['landfill','recycling','compost','electronic'];
+  const MODES = {
+    kids: { label: 'KID EXPLORER', short: 'KIDS', gameLength: 90, maxMisses: 6, scoreMultiplier: 1, slowFactor: 0.4, slowZone: 150, coachUntil: 28 },
+    rush: { label: 'RUSH RACER', short: 'RUSH', gameLength: 75, maxMisses: 6, scoreMultiplier: 1.25, slowFactor: 0.7, slowZone: 70, coachUntil: 0 },
+  };
   const ITEMS = [
     { type:'foil-tray', label:'Aluminum Foil Tray', bin:'recycling' },
     { type:'plastic-bottle', label:'Plastic Bottle', bin:'recycling' },
@@ -832,7 +1098,7 @@
   const timeVal = document.getElementById('timeVal');
   const missVal = document.getElementById('missVal');
   const muck = document.getElementById('muck');
-  const comboBadge = document.getElementById('comboBadge');
+  let comboBadge = document.getElementById('comboBadge');
   const fitGuide = document.getElementById('fitGuide');
   const coachHint = document.getElementById('coachHint');
   const tutorialOverlay = document.getElementById('tutorialOverlay');
@@ -845,13 +1111,11 @@
   const binsRow = document.getElementById('binsRow');
   const app = document.getElementById('app');
   const bins = Array.from(document.querySelectorAll('.bin'));
-
-  const GAME_LENGTH = 90; // seconds
-  const MAX_MISSES = 8;
-  const ITEM_SIZE = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--item-size')) || 106;
-  // Keep a small landing cushion without undoing the faster fall pace.
-  const LANDING_SLOW_ZONE = 110;
-  const LANDING_SLOW_FACTOR = 0.82;
+  const btnSwitch = document.getElementById('btnSwitch');
+  const modeLabel = document.getElementById('modeLabel');
+  const missionName = document.getElementById('missionName');
+  let selectedMode = 'kids';
+  try { selectedMode = localStorage.getItem('sortRushMode') === 'rush' ? 'rush' : 'kids'; } catch (_) {}
   const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- Tiny sound engine (no assets, mutable, gesture-safe) ----------
@@ -887,24 +1151,35 @@
   function buzz(pattern){
     try { if (navigator.vibrate && !REDUCED_MOTION) navigator.vibrate(pattern); } catch (_) {}
   }
-  function loadBest(){ try { return parseInt(localStorage.getItem('sortRushBest') || '0', 10) || 0; } catch (_) { return 0; } }
-  function saveBest(v){ try { localStorage.setItem('sortRushBest', String(v)); } catch (_) {} }
+  function loadBest(mode = selectedMode){ try { return parseInt(localStorage.getItem('sortRushBest_' + mode) || '0', 10) || 0; } catch (_) { return 0; } }
+  function saveBest(v, mode = selectedMode){ try { localStorage.setItem('sortRushBest_' + mode, String(v)); } catch (_) {} }
   function refreshBestLine(){
     const el = document.getElementById('bestLine');
-    if (el) el.textContent = 'BEST: ' + loadBest();
+    if (el) el.textContent = MODES[selectedMode].short + ' BEST: ' + loadBest(selectedMode);
+    const kidBest = document.getElementById('kidBest');
+    const rushBest = document.getElementById('rushBest');
+    if (kidBest) kidBest.textContent = 'BEST ' + loadBest('kids');
+    if (rushBest) rushBest.textContent = 'BEST ' + loadBest('rush');
     const bs = document.getElementById('bestStats');
-    if (bs) bs.textContent = 'BEST ' + loadBest();
+    if (bs && state) bs.textContent = 'BEST ' + loadBest(state.mode);
   }
 
   let state;
 
-  function resetState(){
+  function resetState(mode = selectedMode){
+    selectedMode = MODES[mode] ? mode : 'kids';
+    const config = MODES[selectedMode];
     state = {
+      mode: selectedMode,
+      duration: config.gameLength,
+      maxMisses: config.maxMisses,
       score: 0,
       misses: 0,
       combo: 0,
       sortedCount: 0,
-      timeLeft: GAME_LENGTH,
+      correctCount: 0,
+      bestCombo: 0,
+      timeLeft: config.gameLength,
       elapsed: 0,
       activeItem: null,
       items: [],
@@ -912,27 +1187,37 @@
       paused: false,
       muted: false,
       lastSpawn: -999,
-      spawnInterval: 2.4,
       lastFrame: null,
+      frameId: null,
     };
+    app.dataset.mode = selectedMode;
     try { state.muted = localStorage.getItem('sortRushMuted') === '1'; } catch (_) {}
+    try { localStorage.setItem('sortRushMode', selectedMode); } catch (_) {}
   }
 
   function fieldHeight(){ return field.clientHeight; }
   function fieldWidth(){ return field.clientWidth; }
+  function itemSize(){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--item-size')) || 106; }
+  function fallScale(){ return Math.max(0.6, Math.min(1.2, fieldHeight() / 420)); }
   function laneCenterX(laneIndex){
     const laneW = fieldWidth() / 4;
     return laneW * laneIndex + laneW/2;
   }
 
-  function difficultyFor(elapsed){
-    if (elapsed < 15) return { speed: 92, spawnInterval: 4.6, rotationChance: 0 };
-    if (elapsed < 35) return { speed: 126, spawnInterval: 3.6, rotationChance: 0.3 };
-    return { speed: Math.min(220, 150 + (elapsed - 35) * 1.4), spawnInterval: Math.max(2.0, 3.0 - (elapsed - 35) * 0.03), rotationChance: 0.55 };
+  function difficultyFor(elapsed, mode = state?.mode || selectedMode){
+    if (elapsed < 15) return mode === 'rush'
+      ? { speed: 120, spawnInterval: 3.2, rotationChance: 0.7, concurrent: 1 }
+      : { speed: 92, spawnInterval: 4.6, rotationChance: 0, concurrent: 1 };
+    if (elapsed < 35) return mode === 'rush'
+      ? { speed: 156, spawnInterval: 2.35, rotationChance: 0.85, concurrent: 2 }
+      : { speed: 126, spawnInterval: 3.6, rotationChance: 0.4, concurrent: 1 };
+    return mode === 'rush'
+      ? { speed: Math.min(240, 180 + (elapsed - 35) * 1.6), spawnInterval: Math.max(1.25, 2.05 - (elapsed - 35) * 0.025), rotationChance: 1, concurrent: 2 }
+      : { speed: Math.min(220, 150 + (elapsed - 35) * 1.4), spawnInterval: Math.max(1.9, 2.7 - (elapsed - 35) * 0.025), rotationChance: 0.65, concurrent: 1 };
   }
 
-  function fitRotationFor(elapsed){
-    const difficulty = difficultyFor(elapsed);
+  function fitRotationFor(elapsed, mode = state?.mode || selectedMode){
+    const difficulty = difficultyFor(elapsed, mode);
     if (Math.random() >= difficulty.rotationChance) return 0;
     return [90, 180, 270][Math.floor(Math.random() * 3)];
   }
@@ -944,12 +1229,46 @@
     return 'square';
   }
 
+  function updateQueueBadge(){
+    if (!btnSwitch) return;
+    const count = state.items.filter(item => !item.landed).length;
+    btnSwitch.disabled = count < 2;
+    btnSwitch.setAttribute('aria-label', 'Switch to the next falling piece. ' + count + ' pieces are falling.');
+  }
+
+  function selectActive(item){
+    if (!item || item.landed) return;
+    if (state.activeItem && state.activeItem !== item) state.activeItem.el.classList.remove('active');
+    state.items.forEach(piece => {
+      piece.el.classList.toggle('active', piece === item);
+      piece.el.classList.toggle('waiting', piece !== item);
+    });
+    state.activeItem = item;
+    missionName.textContent = item.def.label;
+    setFitState(item);
+    updateLandingPreview(item);
+    updateBinHints(item);
+    updateFitGhost(item);
+    updateQueueBadge();
+  }
+
+  function switchActive(){
+    if (!state.running || state.paused) return;
+    const falling = state.items.filter(item => !item.landed).sort((a, b) => b.y - a.y);
+    if (falling.length < 2) return;
+    const index = falling.indexOf(state.activeItem);
+    selectActive(falling[(index + 1) % falling.length]);
+    sfx('move');
+  }
+
   function updateFitGuide(item){
     if (!item || item.fitRotation === 0) { fitGuide.classList.add('hidden'); return; }
     const arrows = { 90: '→', 180: '↓', 270: '←' };
     const fitted = item.rotation % 360 === item.fitRotation;
     if (fitted) {
       fitGuide.textContent = 'FIT READY ✓ — drop it!';
+    } else if (state.mode === 'rush') {
+      fitGuide.textContent = 'MATCH THE TARGET · TAP ⟳';
     } else {
       const taps = ((item.fitRotation - (item.rotation % 360) + 360) % 360) / 90;
       fitGuide.textContent = 'TAP ⟳ ' + taps + 'x ' + arrows[item.fitRotation] + ' TO FIT';
@@ -1017,7 +1336,7 @@
       badge.setAttribute('aria-hidden', 'true');
       item.el.appendChild(badge);
     }
-    badge.textContent = fitted ? '✓ FIT' : '⟳ ' + taps + 'x TO FIT';
+    badge.textContent = fitted ? '✓ FIT' : (state.mode === 'rush' ? '⟳ ROTATE' : '⟳ ' + taps + 'x TO FIT');
     badge.classList.toggle('done', !!fitted);
   }
 
@@ -1032,7 +1351,7 @@
     const fitted = item.rotation % 360 === item.fitRotation;
     if (matchesBin && fitted) bin.classList.add('hint-good');
     else if (matchesBin && !fitted) bin.classList.add('hint-rotate');
-    else if (!matchesBin) bin.classList.add('hint-wrong');
+    else if (!matchesBin && state.mode !== 'rush') bin.classList.add('hint-wrong');
   }
 
   function updateLandingPreview(item){
@@ -1086,9 +1405,9 @@
     const t = state.elapsed;
     const difficulty = difficultyFor(t);
     let pool = ITEMS;
-    // weight tricky items more as time goes on
-    if (t > 30) {
-      pool = ITEMS.concat(ITEMS.filter(i => i.tricky), ITEMS.filter(i => i.tricky));
+    // Young adults meet tricky items earlier and more often.
+    if ((state.mode === 'rush' && t > 12) || (state.mode === 'kids' && t > 40)) {
+      pool = ITEMS.concat(ITEMS.filter(i => i.tricky), ITEMS.filter(i => i.tricky), ITEMS.filter(i => i.tricky));
     }
     const def = pool[Math.floor(Math.random()*pool.length)];
     const lane = Math.floor(Math.random()*4);
@@ -1096,19 +1415,18 @@
     el.className = 'item active';
     el.classList.add('shape-' + shapeFor(def.type));
     el.innerHTML = '<div class="orient-tick" aria-hidden="true"></div>' + itemArtwork(def.type);
-    document.getElementById('missionName').textContent = def.label;
+    el.setAttribute('aria-hidden', 'true');
     field.appendChild(el);
 
-    // deactivate previous active item visually
-    if (state.activeItem) state.activeItem.el.classList.remove('active');
-
     const fitRotation = fitRotationFor(t);
-    const rotation = fitRotation === 0 ? 0 : [0, 90, 180, 270][Math.floor(Math.random() * 4)];
+    const rotations = [0, 90, 180, 270];
+    const startingRotations = state.mode === 'rush' && fitRotation !== 0 ? rotations.filter(r => r !== fitRotation) : rotations;
+    const rotation = fitRotation === 0 ? 0 : startingRotations[Math.floor(Math.random() * startingRotations.length)];
 
     const itemObj = {
       el, def, lane,
-      y: -ITEM_SIZE,
-      speed: difficulty.speed,
+      y: -itemSize(),
+      baseSpeed: difficulty.speed,
       rotation,
       fitRotation,
       landed: false,
@@ -1116,8 +1434,7 @@
       labelEl: el.querySelector('.item-label'),
     };
     state.items.push(itemObj);
-    state.activeItem = itemObj;
-    setFitState(itemObj);
+    selectActive(itemObj);
     positionItem(itemObj);
   }
 
@@ -1128,13 +1445,13 @@
     }
     fitGhost.className = 'shape-' + shapeFor(item.def.type);
     fitGhost.style.opacity = '1';
-    fitGhost.style.left = (laneCenterX(item.lane) - ITEM_SIZE / 2) + 'px';
+    fitGhost.style.left = (laneCenterX(item.lane) - itemSize() / 2) + 'px';
     fitGhost.style.top = item.y + 'px';
     fitGhost.style.transform = 'rotate(' + item.fitRotation + 'deg)';
   }
 
   function positionItem(item){
-    const x = laneCenterX(item.lane) - ITEM_SIZE / 2;
+    const x = laneCenterX(item.lane) - itemSize() / 2;
     item.el.style.left = x + 'px';
     item.el.style.top = item.y + 'px';
     item.el.style.transform = 'rotate(' + item.rotation + 'deg)';
@@ -1171,13 +1488,13 @@
   function dropActive(){
     if (!state.activeItem || state.activeItem.dropping || !state.running || state.paused) return;
     state.activeItem.dropping = true;
-    state.activeItem.speed *= 3.2;
+    state.activeItem.baseSpeed *= 3.2;
     sfx('drop');
   }
 
   // Contextual coach hints: only during the easy opening so veterans are not nagged.
   function showCoachFor(item){
-    if (!state.running || state.elapsed > 22 || state.sortedCount > 5) {
+    if (!state.running || state.elapsed > MODES[state.mode].coachUntil || state.sortedCount > 7) {
       coachHint.classList.add('hidden');
       return;
     }
@@ -1228,10 +1545,14 @@
     if (correct) {
       if (state.misses > 0) { state.misses--; updateCreek(); }
       state.combo++;
+      state.correctCount++;
+      state.bestCombo = Math.max(state.bestCombo, state.combo);
       const mult = state.combo >= 8 ? 2 : (state.combo >= 3 ? 1.5 : 1);
-      const pts = Math.round(10 * mult);
+      const quickBonus = item.y < fieldHeight() * 0.55 ? 5 : 0;
+      const pts = Math.round((10 + quickBonus) * mult * MODES[state.mode].scoreMultiplier);
       state.score += pts;
       floatScoreText(laneCenterX(item.lane)-10, fieldHeight()-40, '+'+pts, '#3FAE5C');
+      if (quickBonus) floatScoreText(laneCenterX(item.lane)-28, fieldHeight()-66, 'QUICK!', '#176580');
       comboBadge.textContent = 'Combo x' + mult.toFixed(mult===1?0:1);
       comboBadge.style.opacity = state.combo >= 3 ? '1' : '0';
       sfx('good');
@@ -1263,30 +1584,36 @@
     updateHud();
     item.el.remove();
     state.items = state.items.filter(i => i !== item);
-    if (state.misses >= MAX_MISSES) {
+    updateQueueBadge();
+    if (state.misses >= state.maxMisses) {
       endGame(false);
+      return;
+    }
+    if (state.items.length) {
+      const mostUrgent = state.items.slice().sort((a, b) => b.y - a.y)[0];
+      selectActive(mostUrgent);
     }
   }
 
   function updateCreek(){
-    const pct = Math.min(100, (state.misses / MAX_MISSES) * 100);
+    const pct = Math.min(100, (state.misses / state.maxMisses) * 100);
     muck.style.height = pct + '%';
-    const t = Math.min(1, state.misses / MAX_MISSES);
+    const t = Math.min(1, state.misses / state.maxMisses);
     const r = Math.round(58 + (107-58)*t);
     const g = Math.round(166 + (86-166)*t);
     const b = Math.round(185 + (54-185)*t);
     document.getElementById('creek').style.background = 'rgb('+r+','+g+','+b+')';
     // The fish only swims while the water is clean enough.
     if (creekFish) creekFish.classList.toggle('hidden', state.misses > 1);
-    if (creekFish) creekFish.style.opacity = Math.max(.15, 1 - state.misses / MAX_MISSES);
+    if (creekFish) creekFish.style.opacity = Math.max(.15, 1 - state.misses / state.maxMisses);
   }
 
   function updateHud(){
     scoreVal.textContent = state.score;
     timeVal.textContent = Math.max(0, Math.ceil(state.timeLeft));
-    missVal.textContent = state.misses + '/' + MAX_MISSES;
+    missVal.textContent = state.misses + '/' + state.maxMisses;
     if (timeBar) {
-      const pct = Math.max(0, Math.min(100, (state.timeLeft / GAME_LENGTH) * 100));
+      const pct = Math.max(0, Math.min(100, (state.timeLeft / state.duration) * 100));
       timeBar.style.width = pct + '%';
       timeBar.classList.toggle('low', state.timeLeft < 15);
     }
@@ -1296,7 +1623,7 @@
     if (!state || !state.running) return;
     state.paused = paused;
     pauseOverlay.classList.toggle('hidden', !paused);
-    if (!paused) { state.lastFrame = null; requestAnimationFrame(loop); }
+    if (!paused) { state.lastFrame = null; state.frameId = requestAnimationFrame(loop); }
   }
 
   function spawnConfetti(){
@@ -1316,6 +1643,7 @@
 
   function loop(ts){
     if (!state.running || state.paused) return;
+    state.frameId = null;
     if (state.lastFrame == null) state.lastFrame = ts;
     const dt = Math.min(0.05, (ts - state.lastFrame)/1000);
     state.lastFrame = ts;
@@ -1328,27 +1656,27 @@
       return;
     }
 
-    // dynamic spawn interval: gets faster over time.
-    // Only one controllable piece falls at a time so the player is never
-    // forced into an unavoidable miss on an older item.
-    const targetInterval = difficultyFor(state.elapsed).spawnInterval;
-    if (!state.activeItem && state.elapsed - state.lastSpawn > targetInterval) {
+    // Rush Racer adds a second piece after its short warm-up. Kid Explorer
+    // always keeps one piece in play so every decision stays manageable.
+    const difficulty = difficultyFor(state.elapsed);
+    if (state.items.length < difficulty.concurrent && state.elapsed - state.lastSpawn > difficulty.spawnInterval) {
       spawnItem();
       state.lastSpawn = state.elapsed;
       showCoachFor(state.activeItem);
     }
 
     const binTop = field.clientHeight - 6;
+    const mode = MODES[state.mode];
     state.items.slice().forEach(item => {
       if (item.landed) return;
-      let step = item.speed * dt;
-      // Gentle landing assist: slow down right above the bins for extra control time.
-      if (!item.dropping && item.y + ITEM_SIZE >= binTop - LANDING_SLOW_ZONE) {
-        step *= LANDING_SLOW_FACTOR;
+      let step = item.baseSpeed * fallScale() * dt;
+      if (!item.dropping && item.y + itemSize() >= binTop - mode.slowZone) {
+        step *= mode.slowFactor;
       }
       item.y += step;
+      item.el.classList.toggle('urgent', !item.dropping && item.y + itemSize() >= binTop - 105);
       positionItem(item);
-      if (item.y + ITEM_SIZE >= binTop) {
+      if (item.y + itemSize() >= binTop) {
         const matchesBin = LANES[item.lane] === item.def.bin;
         const isFitted = item.rotation % 360 === item.fitRotation;
         const correct = matchesBin && isFitted;
@@ -1356,17 +1684,20 @@
       }
     });
 
-    requestAnimationFrame(loop);
+    if (state.running && !state.paused) state.frameId = requestAnimationFrame(loop);
   }
 
-  function startGame(){
-    resetState();
+  function startGame(mode = selectedMode){
+    if (state && state.frameId) cancelAnimationFrame(state.frameId);
+    resetState(mode);
     syncMuteBtn();
+    modeLabel.textContent = MODES[state.mode].short + ' · SORT THIS:';
     field.innerHTML = SCENE_HTML;
     // innerHTML reset replaces the guide nodes, so re-grab them.
     laneGuide = document.getElementById('laneGuide');
     dropGhost = document.getElementById('dropGhost');
     fitGhost = document.getElementById('fitGhost');
+    comboBadge = document.getElementById('comboBadge');
     updateFitGhost(null);
     updateRotateButton(null, false);
     muck.style.height = '0%';
@@ -1386,10 +1717,12 @@
     state.paused = false;
     // First piece spawns right away so new players see what to do instantly.
     state.lastSpawn = -999;
-    requestAnimationFrame(loop);
+    state.frameId = requestAnimationFrame(loop);
   }
 
   function endGame(won){
+    if (state.frameId) cancelAnimationFrame(state.frameId);
+    state.frameId = null;
     state.running = false;
     state.paused = false;
     pauseOverlay.classList.add('hidden');
@@ -1404,9 +1737,10 @@
       ? 'Nice sorting. The water stayed clean.'
       : 'Too much trash got through. Give it another shot.';
     document.getElementById('finalScore').textContent = state.score;
-    const prevBest = loadBest();
+    document.getElementById('runStats').textContent = state.correctCount + ' SORTED · ' + state.bestCombo + ' BEST COMBO';
+    const prevBest = loadBest(state.mode);
     const isBest = state.score > prevBest;
-    if (isBest) saveBest(state.score);
+    if (isBest) saveBest(state.score, state.mode);
     refreshBestLine();
     if (isBest) document.getElementById('bestStats').textContent = 'NEW BEST ' + state.score + '!';
     document.getElementById('endSubtitle').textContent += isBest ? ' New best score!' : '';
@@ -1421,8 +1755,18 @@
     if (btn) btn.textContent = state.muted ? '✕' : '♪';
   }
 
-  document.getElementById('startBtn').addEventListener('click', startGame);
-  document.getElementById('retryBtn').addEventListener('click', startGame);
+  document.getElementById('startBtn').addEventListener('click', ()=> startGame('kids'));
+  document.getElementById('rushStartBtn').addEventListener('click', ()=> startGame('rush'));
+  document.getElementById('retryBtn').addEventListener('click', ()=> startGame(state.mode));
+  document.getElementById('menuBtn').addEventListener('click', ()=>{
+    if (state.frameId) cancelAnimationFrame(state.frameId);
+    state.frameId = null;
+    state.running = false;
+    gameScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+    startScreen.classList.remove('hidden');
+    refreshBestLine();
+  });
 
   // Hold-to-repeat: press-and-hold moves/rotates continuously (much easier on touch).
   // Pointer handles mouse/touch/pen; the guarded click covers keyboard activation only.
@@ -1445,11 +1789,14 @@
   holdToRepeat(document.getElementById('btnRight'), ()=> moveActive(1));
   holdToRepeat(document.getElementById('btnRotate'), rotateActive);
   document.getElementById('btnDrop').addEventListener('click', dropActive);
+  btnSwitch.addEventListener('click', switchActive);
 
   document.getElementById('btnPause').addEventListener('click', ()=> setPaused(!state.paused));
   document.getElementById('resumeBtn').addEventListener('click', ()=> setPaused(false));
-  document.getElementById('restartBtn').addEventListener('click', startGame);
+  document.getElementById('restartBtn').addEventListener('click', ()=> startGame(state.mode));
   document.getElementById('quitBtn').addEventListener('click', ()=>{
+    if (state.frameId) cancelAnimationFrame(state.frameId);
+    state.frameId = null;
     state.running = false;
     state.paused = false;
     pauseOverlay.classList.add('hidden');
@@ -1468,9 +1815,9 @@
 
   // ---------- Tutorial (3 quick steps, skippable) ----------
   const TUTORIAL_STEPS = [
-    { title: 'Move it', art: '◀ 📦 ▶', text: 'Trash falls from the sky. Move it with <span class="coach-key">◀</span> <span class="coach-key">▶</span>, the arrow keys, or by dragging it. You only ever control ONE piece!' },
+    { title: 'Move it', art: '◀ 📦 ▶', text: 'Trash falls from the sky. Move it with <span class="coach-key">◀</span> <span class="coach-key">▶</span>, the arrow keys, or by dragging it. You control one piece at a time. Rush Racer adds a second piece after the warm-up!' },
     { title: 'Rotate when needed', art: '⟳ ➔ ✅', text: 'When a piece has an amber <span class="coach-key">⟳ ROTATE</span> warning, tap <span class="coach-key">⟳</span> until it turns green with <span class="coach-key">✓ FIT</span>! Pieces marked <span class="coach-key">READY</span> need no rotation and can drop immediately.' },
-    { title: 'Sort it', art: '♻️ 🌱', text: 'Drop it in the matching bin: tap the bin, press <span class="coach-key">DROP ⬇</span> or SPACE. Right bin + right fit = points. 8 misses pollutes the creek!' },
+    { title: 'Sort it', art: '♻️ 🌱', text: 'Tap the matching bin, press <span class="coach-key">DROP ⬇</span> or SPACE. Quick, correct sorts earn a bonus. In Rush Racer, tap another piece or press <span class="coach-key">Q / E</span> to switch. 6 misses pollutes the creek!' },
   ];
   let tutIndex = 0;
   const tutStep = document.getElementById('tutorialStep');
@@ -1498,7 +1845,7 @@
   });
   tutBack.addEventListener('click', ()=>{ if (tutIndex > 0) { tutIndex--; renderTutorial(); } });
   tutorialOverlay.addEventListener('click', (e)=>{ if (e.target === tutorialOverlay) tutorialOverlay.classList.add('hidden'); });
-  document.getElementById('howBtn').addEventListener('click', openTutorial);
+  document.getElementById('howButton').addEventListener('click', openTutorial);
 
   // ---------- Direct input: drag sideways to steer, flick down to drop,
   // release over a bin to sort there, tap the piece to rotate ----------
@@ -1507,9 +1854,19 @@
   let dragMoved = false;
   field.addEventListener('pointerdown', (e)=>{
     if (!state || !state.activeItem || state.paused) return;
+    dragMoved = false;
+    // In Rush Racer, touching any falling piece hands control to it.
+    const hit = document.elementFromPoint(e.clientX, e.clientY);
+    const piece = hit && hit.closest('.item');
+    if (piece && state.mode === 'rush') {
+      const selected = state.items.find(item => item.el === piece);
+      if (selected && selected !== state.activeItem) {
+        selectActive(selected);
+        dragMoved = true;
+      }
+    }
     dragX = e.clientX;
     dragY = e.clientY;
-    dragMoved = false;
     try { field.setPointerCapture(e.pointerId); } catch (_) {}
   });
   field.addEventListener('pointermove', (e)=>{
@@ -1589,11 +1946,21 @@
       return;
     }
     if (state.paused) return;
-    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveActive(-1);
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) e.preventDefault();
+    if (e.key === 'q' || e.key === 'Q' || e.key === 'e' || e.key === 'E') switchActive();
+    else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveActive(-1);
     else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveActive(1);
     else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === 'r' || e.key === 'R') rotateActive();
     else if (e.key === ' ' || e.key === 'ArrowDown' || e.key === 's' || e.key === 'S' || e.key === 'Enter') { dropActive(); e.preventDefault(); }
   });
+
+  // Keep lanes and piece dimensions correct when a tablet rotates or splits
+  // its window. Fall speed is recalculated from the visible field each frame.
+  if (window.ResizeObserver) {
+    new ResizeObserver(()=> state.items.forEach(positionItem)).observe(field);
+  } else {
+    window.addEventListener('resize', ()=> state.items.forEach(positionItem));
+  }
 
   resetState();
   syncMuteBtn();
