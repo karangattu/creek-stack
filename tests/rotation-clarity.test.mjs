@@ -2,13 +2,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const page = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-
-assert.match(page, /\.item\.needs-rotation/, 'items requiring rotation must have distinct visual styling');
-assert.match(page, /\.bin\.hint-rotate/, 'bins must show a distinct cue when the lane matches but the item needs rotation');
-assert.match(page, /btn-rotate-needed/, 'rotate button must highlight when rotation is required');
-assert.match(page, /btn-rotate-fitted/, 'rotate button must indicate when fitting rotation is achieved');
-assert.match(page, /fitGhost\.className = 'shape-' \+ shapeFor\(item\.def\.type\)/, 'fit ghost silhouette must adopt the shape of the active item');
-assert.match(page, /mission-rot-tag/, 'mission banner must display whether the current item needs rotation or is ready to drop');
-assert.match(page, /updateRotateButton/, 'game must maintain active rotate button state updates');
-
-console.log('Rotation clarity and feedback features are verified.');
+const field = page.slice(page.indexOf('id="field"'), page.indexOf('id="binsRow"'));
+assert.doesNotMatch(field, /fitGhost|targetPreview/, 'the target must stay out of the falling lanes');
+assert.match(page, /Now<\/span><div class="preview-art" id="currentPreview"/);
+assert.match(page, /Match this<\/span><div class="preview-art" id="targetPreview"/);
+assert.match(page, /currentPreview\.innerHTML = item \? itemArtwork\(item\.def\.type, item\.rotation\)/);
+assert.match(page, /targetPreview\.innerHTML = item \? itemArtwork\(item\.def\.type, item\.fitRotation\)/);
+assert.match(page, /dropButton\.disabled = !fitted \|\| item\.dropping;/);
+assert.match(page, /if \(!isFitted\(state\.activeItem\)\) \{\s+rotateButton\.focus\(\);\s+return;/, 'touching a bin must respect the same fit check as Drop');
+assert.match(page, /id="fitStatus" role="status"/, 'fit feedback should be announced accessibly');

@@ -4,807 +4,355 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sort Rush: Save the Creek</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito+Sans:opsz,wght@6..12,600;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/icon.png">
 <style>
+  @font-face { font-family: Bungee; src: url(assets/fonts/bungee-latin.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: Nunito; src: url(assets/fonts/nunito-sans-latin.woff2) format("woff2"); font-display: swap; }
   :root {
-    --sky-top: #FFD966;
-    --sky-bottom: #FFF6DD;
-    --creek-clean: #3AA6B9;
-    --creek-dirty: #6B5636;
-    --landfill: #7C828B;
-    --landfill-dark: #5A5F66;
-    --recycling: #2F80C7;
-    --recycling-dark: #23639e;
-    --compost: #4C8C3B;
-    --compost-dark: #386b2c;
-    --electronic: #E0952B;
-    --electronic-dark: #b8721a;
-    --ink: #22262B;
-    --cream: #FFFBF0;
-    --danger: #D64545;
-    --good: #3FAE5C;
-    --shadow: rgba(34,38,43,0.25);
-    box-sizing: border-box;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --cream: #2A2E33;
-      --ink: #F4F1E8;
-    }
-  }
-  :root[data-theme="dark"] {
-    --cream: #2A2E33;
-    --ink: #F4F1E8;
-  }
-  html { scroll-padding-top: env(safe-area-inset-top, 0px); height: 100%; }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    height: 100%;
-    min-height: 100vh;
-    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 55%);
-    font-family: 'Nunito', sans-serif;
+    color-scheme: light;
+    --forest: #173c32;
+    --ink: #203b31;
+    --muted: #4c6156;
+    --paper: #f7f3e7;
+    --line: #cfcfc0;
+    background: #153a30;
+    font: 600 16px/1.35 Nunito, system-ui, sans-serif;
     color: var(--ink);
-    display: flex;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; }
+  button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  button:focus-visible { outline: 3px solid #b85b18; outline-offset: -3px; }
+  button:disabled { cursor: default; }
+  .hidden { display: none !important; }
+  h1, h2, p { margin: 0; }
+  #app { position: relative; min-height: 100svh; }
+  #startScreen, #endScreen {
+    min-height: 100svh;
+    display: grid;
     align-items: center;
-    justify-content: center;
-    overflow: hidden;
+    padding: clamp(20px, 5vw, 76px);
+    background: linear-gradient(90deg, #102d25 8%, #102d25e8 32%, #102d2570 65%, #102d2510), url(assets/creek.webp) center / cover;
+    color: #fffbee;
   }
-  #app {
-    width: 100%;
-    max-width: 480px;
-    height: 100vh;
-    max-height: 900px;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 60%);
-    overflow: hidden;
+  .start-content, .end-content { width: min(100%, 460px); }
+  .eyebrow, .hud-label, .preview-label { font-weight: 900; text-transform: uppercase; letter-spacing: .12em; font-size: .69rem; }
+  .eyebrow { color: #e9c980; }
+  .title { font: 400 clamp(2.6rem, 8vw, 6.5rem)/.98 Bungee, system-ui, sans-serif; text-wrap: balance; }
+  #startScreen .title { margin: 12px 0; }
+  .start-copy { max-width: 33ch; color: #ebf0df; margin-bottom: 22px; }
+  .mode-options { display: grid; gap: 8px; }
+  .mode-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 10px;
+    padding: 12px 16px;
+    border: 1px solid #f5ebce;
+    border-radius: 12px;
+    text-align: left;
+    background: var(--paper);
+    color: var(--ink);
   }
+  .mode-card.rush { background: #e0ebd4; border-color: #e0ebd4; }
+  .mode-name { font-size: 1.06rem; font-weight: 900; }
+  .mode-desc { color: var(--muted); font-size: .82rem; }
+  .mode-best { grid-area: 1 / 2 / 3 / 3; font-weight: 900; font-size: .75rem; white-space: nowrap; }
+  .text-btn { min-height: 46px; background: transparent; color: inherit; border: 0; padding: 0 8px; text-decoration: underline; text-underline-offset: .25em; }
+  #howButton { margin: 8px 0 0 -8px; }
 
-  /* ---------- Shared screen panels ---------- */
-  .screen {
+  #gameScreen {
+    display: grid;
+    grid-template: "hud hud" auto "arena station" minmax(0, 1fr) / minmax(0, 1fr) clamp(215px, 28vw, 348px);
+    gap: clamp(8px, 1.4vw, 18px);
+    width: min(100%, 1500px);
+    height: 100dvh;
+    min-height: 360px;
+    margin: auto;
+    padding: clamp(8px, 1.5vw, 20px);
+    --item-size: clamp(46px, min(12vw, 13dvh), 106px);
+  }
+  #hud {
+    grid-area: hud;
+    display: flex;
+    gap: clamp(12px, 2.8vw, 38px);
+    align-items: center;
+    color: #fffbee;
+    padding: 0 4px;
+  }
+  .hud-brand { font: 400 clamp(.92rem, 2vw, 1.5rem) Bungee, sans-serif; margin-right: auto; }
+  .hud-block { display: grid; min-width: 34px; font-size: 1.2rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .hud-label { color: #c3d9c7; margin-bottom: 3px; }
+  .hud-actions { display: flex; gap: 4px; }
+  .hud-btn { min-width: 44px; min-height: 44px; padding: 0 8px; border: 1px solid #668d7b; border-radius: 9px; background: #224a3d; color: #fffbee; font-size: .83rem; font-weight: 900; }
+  .arena {
+    grid-area: arena;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    border: 1px solid #d3d5c4;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--paper);
+  }
+  #gameScreen:focus { outline: none; }
+  #field {
+    touch-action: none;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: #eaeede;
+    user-select: none;
+  }
+  .game-scene {
     position: absolute;
     inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 28px 24px;
-    text-align: center;
-    gap: 14px;
+    z-index: -2;
+    background: linear-gradient(#edf1e3eb, #edf1e3c4 52%, #e0e8d8c7 86%, #d1dfd1e8), url(assets/creek.webp) center 60% / cover;
   }
-  .hidden { display: none !important; }
-
-  h1.title {
-    font-family: 'Baloo 2', sans-serif;
-    font-weight: 800;
-    font-size: 2.3rem;
-    line-height: 1.05;
-    margin: 0;
-    color: var(--ink);
-  }
-  h1.title span { color: var(--recycling); }
-  .subtitle {
-    font-weight: 700;
-    font-size: 1rem;
-    color: var(--ink);
-    opacity: 0.75;
-    max-width: 320px;
-    margin: 0;
-  }
-
-  .legend {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-top: 6px;
-    width: 100%;
-    max-width: 340px;
-  }
-  .legend-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--cream);
-    border-radius: 14px;
-    padding: 8px 10px;
-    box-shadow: 0 3px 0 var(--shadow);
-    font-weight: 800;
-    font-size: 0.82rem;
-    justify-content: flex-start;
-  }
-  .legend-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; }
-
-  button.big-btn {
-    font-family: 'Baloo 2', sans-serif;
-    font-weight: 700;
-    font-size: 1.3rem;
-    color: white;
-    background: var(--recycling);
-    border: none;
-    border-radius: 18px;
-    padding: 16px 40px;
-    box-shadow: 0 5px 0 var(--recycling-dark);
-    cursor: pointer;
-    margin-top: 10px;
-    transition: transform 0.06s ease;
-  }
-  button.big-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--recycling-dark); }
-
-  /* ---------- HUD ---------- */
-  #hud {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 14px 6px;
-    font-family: 'Baloo 2', sans-serif;
-    z-index: 5;
-  }
-  .hud-block {
-    background: var(--cream);
-    border-radius: 12px;
-    padding: 6px 12px;
-    box-shadow: 0 3px 0 var(--shadow);
-    font-weight: 700;
-    font-size: 1rem;
-    min-width: 64px;
-    text-align: center;
-  }
-  .hud-label {
-    font-family: 'Nunito', sans-serif;
-    font-size: 0.6rem;
-    font-weight: 800;
-    opacity: 0.6;
-    display: block;
-    letter-spacing: 0.02em;
-  }
-  #comboBadge {
-    font-family: 'Baloo 2', sans-serif;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--good);
-    opacity: 0;
-    transition: opacity 0.2s ease;
-    position: absolute;
-    top: 54px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: white;
-    border-radius: 10px;
-    padding: 2px 10px;
-    box-shadow: 0 2px 0 var(--shadow);
-  }
-
-  /* ---------- Play field ---------- */
-  #field {
-    position: relative;
-    flex: 1;
-    width: 100%;
-    align-self: stretch;
-    overflow: hidden;
-  }
-
-  .item {
-    position: absolute;
-    width: 58px;
-    height: 58px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    font-size: 30px;
-    border-radius: 14px;
-    background: white;
-    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
-    transform-origin: center;
-    will-change: top, transform;
-    z-index: 3;
-    pointer-events: none;
-  }
-  .item.active { box-shadow: 0 0 0 3px var(--ink), 0 4px 0 rgba(0,0,0,0.15); }
-  .item-label {
-    font-family: 'Nunito', sans-serif;
-    font-size: 7px;
-    font-weight: 800;
-    line-height: 1;
-    margin-top: 2px;
-    color: var(--ink);
-    text-align: center;
-    max-width: 54px;
-  }
-
-  /* ---------- Bins + creek ---------- */
-  #binsRow {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    padding: 0 8px;
-    z-index: 4;
-    width: 100%;
-    align-self: stretch;
-  }
+  .game-scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#654e2e22, #654e2e55); opacity: var(--pollution, 0); }
+  .lane-lines { position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), #294f433b calc(25% - 1px) 25%); }
+  #laneGuide { position: absolute; inset-block: 0; width: 25%; background: #2f614018; border-inline: 1px solid #345b4047; pointer-events: none; }
+  #binsRow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #d7dac8; border-top: 1px solid #b8c3ad; }
   .bin {
-    border-radius: 16px 16px 6px 6px;
-    padding: 10px 4px 8px;
-    text-align: center;
-    color: white;
-    font-family: 'Baloo 2', sans-serif;
-    font-weight: 700;
-    font-size: 0.72rem;
-    box-shadow: inset 0 -6px 0 rgba(0,0,0,0.18);
-    cursor: pointer;
-    transition: transform 0.08s ease, filter 0.15s ease;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    border: 0;
+    border-right: 1px solid #adb8a7;
+    padding: 3px 1px 5px;
+    background: #f4f0e3;
+    color: #20362d;
+    font-size: clamp(.74rem, 1.45vw, 1.02rem);
+    font-weight: 900;
+    min-height: 60px;
   }
-  .bin:active { transform: scale(0.96); }
-  .bin .bin-icon { font-size: 1.3rem; display: block; margin-bottom: 2px; }
-  .bin.landfill { background: var(--landfill); }
-  .bin.recycling { background: var(--recycling); }
-  .bin.compost { background: var(--compost); }
-  .bin.electronic { background: var(--electronic); }
-  .bin.flash-good { filter: brightness(1.5); }
-  .bin.flash-bad { filter: brightness(0.7) saturate(2); }
-
-  #creek {
-    height: 46px;
-    margin: 6px 8px 0;
-    border-radius: 8px;
-    background: var(--creek-clean);
-    position: relative;
-    overflow: hidden;
-    transition: background 0.4s ease;
+  .bin:last-child { border-right: 0; }
+  .bin.selected { background: #e1ead5; box-shadow: inset 0 4px #557650; }
+  .bin.hint-good { box-shadow: inset 0 4px #177447; }
+  .bin.flash-good { background: #c2e5bd; }
+  .bin.flash-bad { background: #f3d2be; }
+  .bin-mark { display: block; height: clamp(38px, 11dvh, 88px); width: 86%; object-fit: contain; pointer-events: none; }
+  #station {
+    grid-area: station;
+    min-width: 0;
     display: flex;
-    align-items: center;
+    flex-direction: column;
     justify-content: center;
-    width: calc(100% - 16px);
-    align-self: stretch;
-  }
-  #creek-label {
-    font-family: 'Baloo 2', sans-serif;
-    color: white;
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
-    z-index: 2;
-  }
-  .muck {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    height: 0%;
-    width: 100%;
-    background: var(--creek-dirty);
-    transition: height 0.5s ease;
-  }
-
-  /* ---------- Controls ---------- */
-  #controls {
-    display: flex;
-    justify-content: center;
-    gap: 14px;
-    padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px));
-    width: 100%;
-    align-self: stretch;
-  }
-  .ctrl-btn {
-    font-family: 'Baloo 2', sans-serif;
-    font-size: 1.1rem;
-    font-weight: 700;
-    background: var(--cream);
-    color: var(--ink);
-    border: none;
-    border-radius: 14px;
-    padding: 12px 22px;
-    box-shadow: 0 4px 0 var(--shadow);
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .ctrl-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--shadow); }
-
-  .float-score {
-    position: absolute;
-    font-family: 'Baloo 2', sans-serif;
-    font-weight: 800;
-    font-size: 1rem;
-    pointer-events: none;
-    animation: floatUp 0.7s ease-out forwards;
-    z-index: 6;
-  }
-  @keyframes floatUp {
-    0% { opacity: 1; transform: translateY(0); }
-    100% { opacity: 0; transform: translateY(-40px); }
-  }
-
-  #endStats {
-    background: var(--cream);
+    gap: clamp(7px, 2dvh, 18px);
+    padding: clamp(9px, 2vw, 24px);
+    background: var(--paper);
+    border: 1px solid var(--line);
     border-radius: 16px;
-    padding: 14px 20px;
-    box-shadow: 0 4px 0 var(--shadow);
-    font-weight: 800;
-    font-family: 'Baloo 2', sans-serif;
-    font-size: 1.1rem;
   }
-  #endStats span { display: block; font-family: 'Nunito', sans-serif; font-size: 0.78rem; opacity: 0.65; font-weight: 700; }
-
-  /* ---------- Creek ranger visual refresh ---------- */
-  :root {
-    --navy: #18314a;
-    --sun: #ffca48;
-    --paper: #fffdf5;
-    --sky-top: #73cbed;
-    --sky-bottom: #d9f3da;
-    --creek-clean: #269ec2;
-    --creek-dirty: #72563a;
-    --landfill: #5d6977;
-    --landfill-dark: #37424e;
-    --recycling: #157cc0;
-    --recycling-dark: #07538e;
-    --compost: #32834c;
-    --compost-dark: #1e5834;
-    --electronic: #e4792f;
-    --electronic-dark: #ab421f;
-    --ink: var(--navy);
-    --cream: var(--paper);
-    --shadow: rgba(24,49,74,.22);
+  #missionName { font-size: clamp(1.05rem, 2.6vw, 1.75rem); line-height: 1.1; min-height: 2.2em; overflow-wrap: anywhere; }
+  #inspection { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .preview-box { display: grid; justify-items: center; align-content: center; gap: 5px; min-width: 0; padding: 6px 2px; border-radius: 10px; background: #e7eade; border: 1px solid #c9d1bf; }
+  .preview-box.goal { background: #f2ebda; border: 1px dashed #898268; }
+  .preview-label { color: var(--muted); letter-spacing: .08em; text-align: center; }
+  .preview-art { width: min(100%, var(--item-size), 96px); aspect-ratio: 1; display: grid; place-items: center; }
+  #fitStatus { min-height: 1.35em; font-size: .88rem; font-weight: 900; color: #784514; }
+  #fitStatus[data-ready="true"] { color: #17603a; }
+  #controls { display: grid; gap: 6px; }
+  .steer { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .ctrl-btn {
+    min-height: 44px;
+    border-radius: 9px;
+    padding: 5px 7px;
+    font-size: .88rem;
+    font-weight: 900;
+    background: #e9eadd;
+    border: 1px solid #b9c6b7;
   }
-  body { font-family: 'Nunito Sans', sans-serif; background: #0e2a3f; }
-  #app {
-    background:
-      radial-gradient(ellipse 90% 34% at 78% 4%, rgba(255,236,170,.85), transparent 70%),
-      radial-gradient(ellipse 70% 26% at 12% 0%, rgba(255,255,255,.5), transparent 70%),
-      linear-gradient(180deg, #3d9fd6 0%, #7cc9e8 34%, #c9ecdf 58%, #fdf0c2 72%, #a9d97c 100%);
-    isolation: isolate;
+  .ctrl-btn:active, .bin:active { filter: brightness(.87); }
+  .ctrl-btn:disabled { color: #53685c; background: #e4e8dc; border-color: #d2dbcd; }
+  .primary { background: var(--forest); color: #fffbee; border-color: var(--forest); }
+  #btnRotate:not(:disabled) { background: #f3ce83; border-color: #b98336; color: #573509; }
+  #btnSwitch { display: none; }
+  #app[data-mode="rush"] #btnSwitch { display: block; }
+  .item { position: absolute; width: var(--item-size); height: var(--item-size); display: grid; place-items: center; touch-action: none; }
+  .item.active { z-index: 2; }
+  .item.waiting { opacity: .66; }
+  .piece {
+    position: relative;
+    width: 84%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border: 1px solid #54675a;
+    border-radius: 21%;
+    background: #fff9e9;
+    box-shadow: 0 2px 4px #19382c38;
+    transition: transform .15s ease-out;
+    pointer-events: none;
+    user-select: none;
   }
-  #app::before {
-    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: -1;
-    background-image:
-      radial-gradient(circle, rgba(255,255,255,.85) 0 2px, transparent 3px),
-      radial-gradient(circle, rgba(255,244,190,.9) 0 1.6px, transparent 2.6px);
-    background-size: 90px 90px, 64px 64px;
-    background-position: 0 0, 30px 18px;
-    opacity: .5;
-    animation: moteDrift 26s linear infinite;
+  .piece::before { content: ""; position: absolute; z-index: 1; width: 33%; height: 10%; left: 33.5%; top: -4%; border: 1px solid #593a13; border-radius: 5px; background: #edaf4b; }
+  .item.active .piece { box-shadow: 0 0 0 2px #295d44, 0 3px 5px #19382c50; }
+  .item-art { width: 84%; height: 84%; object-fit: contain; user-select: none; pointer-events: none; }
+  .goal .piece { box-shadow: none; border-style: dashed; background: #fff9e94d; }
+  .goal .item-art { opacity: .5; }
+  .float-score { position: absolute; z-index: 4; translate: -50% 0; margin-top: -5px; padding: 3px 8px; border-radius: 6px; background: #fff9ed; font-weight: 900; white-space: nowrap; pointer-events: none; animation: float .7s both; }
+  @keyframes float { to { opacity: 0; translate: -50% -22px; } }
+  .overlay { position: absolute; inset: 0; z-index: 5; display: grid; align-items: center; justify-items: center; padding: 12px; background: #112d24bb; }
+  .dialog-card { width: min(100%, 420px); padding: clamp(12px, 4vw, 28px); display: grid; gap: 12px; background: var(--paper); border-radius: 16px; }
+  .dialog-card h2 { font-size: 1.6rem; }
+  #tutorialArt { display: flex; align-items: center; justify-content: center; gap: 20px; min-height: 84px; }
+  #tutorialArt .piece { width: 58px; }
+  #tutorialArt .bin-mark { width: 68px; height: 68px; }
+  #tutorialBtns { display: flex; gap: 8px; }
+  #tutorialBtns button { flex: 1; }
+  #endScreen .title { font-size: clamp(2.3rem, 7vw, 4.4rem); }
+  #endSubtitle { margin: 10px 0 18px; }
+  #endStats { display: grid; gap: 2px; padding-bottom: 18px; }
+  #finalScore { font: 400 2.6rem Bungee, sans-serif; color: #e9c980; }
+  @media (orientation: portrait), (max-width: 550px) {
+    #gameScreen {
+      grid-template: "hud" auto "arena" minmax(0, 1fr) "station" auto / minmax(0, 1fr);
+      --item-size: clamp(42px, min(15vw, 11dvh), 94px);
+    }
+    #station { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 8px; }
+    #missionName { min-height: 0; grid-column: 1 / -1; }
+    #fitStatus { grid-column: 1 / -1; }
+    #controls { grid-column: 2; grid-row: 2; align-self: center; gap: 3px; }
+    .preview-art { width: min(100%, var(--item-size)); }
+    .bin-mark { height: clamp(32px, 7dvh, 72px); }
   }
-  @keyframes moteDrift { 0% { background-position: 0 0, 30px 18px; } 100% { background-position: 90px 45px, -34px 82px; } }
-  h1.title, button.big-btn, #hud, #comboBadge, .bin, .ctrl-btn, .float-score, #endStats { font-family: 'Bungee', cursive; }
-  h1.title { font-size: clamp(2.4rem, 11vw, 3.35rem); letter-spacing: .025em; color: var(--navy); text-shadow: 0 4px 0 rgba(255,255,255,.78); }
-  h1.title span { color: #eb5a3c; }
-  .screen { gap: 16px; }
-  #startScreen::before { content: 'CREEK RANGER EDITION'; color: #176580; background: rgba(255,255,255,.72); border: 2px solid rgba(23,101,128,.16); border-radius: 999px; padding: 6px 12px; font-size: .64rem; font-weight: 900; letter-spacing: .1em; }
-  .subtitle { color: #18314a; opacity: 1; line-height: 1.45; font-weight: 800; }
-  .start-copy { background: rgba(255,253,245,.78); border: 2px solid rgba(24,49,74,.12); border-radius: 18px; box-shadow: 0 3px 0 rgba(24,49,74,.12); padding: 10px 14px; text-shadow: 0 1px rgba(255,255,255,.9); }
-  .control-hint { font-size: .86rem !important; font-weight: 900; max-width: 350px; text-shadow: 0 1px rgba(255,255,255,.85); }
-  .legend { max-width: 360px; gap: 9px; }
-  .legend-item { background: #263848; border: 2px solid rgba(255,255,255,.2); border-radius: 16px; box-shadow: 0 5px 0 rgba(24,49,74,.24); color: #f7fbff; font-size: .86rem; font-weight: 900; text-shadow: 0 2px 2px rgba(0,0,0,.45); }
-  .legend-dot { box-shadow: inset 0 -3px 0 rgba(0,0,0,.14), 0 0 0 2px rgba(255,255,255,.65); }
-  button.big-btn { background: #ec5a3b; box-shadow: 0 6px 0 #a93a2a; border: 2px solid rgba(255,255,255,.72); border-radius: 18px; font-size: 1rem; letter-spacing: .04em; padding: 16px 34px; }
-  button.big-btn:active { box-shadow: 0 2px 0 #a93a2a; }
-
-  #hud { padding: 12px 14px 7px; gap: 8px; }
-  .hud-block { background: rgba(255,253,245,.92); border: 2px solid rgba(24,49,74,.1); border-radius: 16px; box-shadow: 0 4px 0 rgba(24,49,74,.17); min-width: 76px; color: var(--navy); }
-  .hud-label { font-family: 'Nunito Sans', sans-serif; color: #477086; opacity: 1; letter-spacing: .08em; }
-  #comboBadge { background: #fff4ba; color: #a85520; border: 2px solid #f3c74b; box-shadow: 0 3px 0 #d9aa28; padding: 5px 11px; top: 69px; z-index: 8; }
-  #fitGuide { position: absolute; top: 69px; right: 14px; z-index: 8; background: #18314a; color: white; border: 2px solid rgba(255,255,255,.65); border-radius: 12px; box-shadow: 0 3px 0 rgba(24,49,74,.2); padding: 5px 8px; font-size: .55rem; letter-spacing: .04em; }
-  #fitGuide.ready { background: #287d45; }
-
-  #field { margin: 0 8px; width: calc(100% - 16px); border: 2px solid rgba(24,49,74,.15); border-radius: 24px 24px 18px 18px; background: linear-gradient(180deg, rgba(61,159,214,.28), rgba(253,240,194,.20) 62%, rgba(169,217,124,.30)); box-shadow: inset 0 0 40px rgba(24,49,74,.12); }
-  .game-scene { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
-  .scene-sun { position: absolute; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe9a3, var(--sun) 70%); top: 6%; right: 8%; box-shadow: 0 0 0 8px rgba(255,202,72,.18), 0 0 34px 10px rgba(255,202,72,.45); }
-  .scene-sun::before { content: ''; position: absolute; inset: -16px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 12deg, rgba(255,220,120,.55) 12deg 18deg, transparent 18deg 45deg, rgba(255,220,120,.55) 45deg 51deg, transparent 51deg 90deg, rgba(255,220,120,.55) 90deg 96deg, transparent 96deg 135deg, rgba(255,220,120,.55) 135deg 141deg, transparent 141deg 180deg, rgba(255,220,120,.55) 180deg 186deg, transparent 186deg 225deg, rgba(255,220,120,.55) 225deg 231deg, transparent 231deg 270deg, rgba(255,220,120,.55) 270deg 276deg, transparent 276deg 315deg, rgba(255,220,120,.55) 315deg 321deg, transparent 321deg 360deg); animation: sunSpin 40s linear infinite; }
-  @keyframes sunSpin { to { transform: rotate(360deg); } }
-  .scene-cloud { position: absolute; width: 84px; height: 26px; border-radius: 30px; background: rgba(255,255,255,.9); top: 14%; left: 6%; filter: drop-shadow(0 4px 0 rgba(54,121,143,.12)); animation: cloudDrift 17s ease-in-out infinite alternate; }
-  .scene-cloud::before, .scene-cloud::after { content: ''; position: absolute; bottom: 7px; background: inherit; border-radius: 50%; }
-  .scene-cloud::before { width: 36px; height: 36px; left: 13px; }
-  .scene-cloud::after { width: 27px; height: 27px; right: 14px; }
-  .scene-cloud.two { width: 58px; height: 18px; top: 30%; left: 62%; opacity: .75; animation-duration: 23s; animation-delay: -8s; }
-  .scene-cloud.two::before { width: 24px; height: 24px; left: 9px; }
-  .scene-cloud.two::after { width: 18px; height: 18px; right: 10px; }
-  @keyframes cloudDrift { from { transform: translateX(-14px); } to { transform: translateX(20px); } }
-  .scene-birds { position: absolute; top: 9%; left: 30%; width: 60px; height: 20px; opacity: .6; animation: birdBob 5s ease-in-out infinite alternate; }
-  .scene-birds::before, .scene-birds::after { content: ''; position: absolute; top: 4px; width: 16px; height: 10px; border-top: 3px solid #2b4a5e; border-radius: 50%; }
-  .scene-birds::before { left: 6px; transform: rotate(-12deg); }
-  .scene-birds::after { left: 32px; transform: rotate(10deg) scale(.75); }
-  @keyframes birdBob { from { transform: translateY(-3px); } to { transform: translateY(4px); } }
-  .scene-mountains { position: absolute; bottom: 30%; left: -10%; width: 120%; height: 34%; background: linear-gradient(180deg, #8fb8d8, #6d9ec4); clip-path: polygon(0 100%, 0 62%, 9% 38%, 17% 60%, 28% 30%, 38% 58%, 48% 36%, 58% 62%, 69% 34%, 79% 60%, 89% 42%, 100% 64%, 100% 100%); opacity: .85; }
-  .scene-mountains::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.55), transparent 45%); clip-path: polygon(0 100%, 0 62%, 9% 38%, 17% 60%, 28% 30%, 38% 58%, 48% 36%, 58% 62%, 69% 34%, 79% 60%, 89% 42%, 100% 64%, 100% 100%); }
-  .scene-hills { position: absolute; height: 36%; width: 150%; bottom: -15%; left: -25%; border-radius: 50% 50% 0 0; background: linear-gradient(180deg, #b7e184, #8fc46b); box-shadow: 135px -15px 0 #9bd374, 240px 12px 0 #c9e79b; opacity: .95; }
-  .scene-pines { position: absolute; bottom: 22%; left: 0; width: 100%; height: 44px; background: conic-gradient(from 180deg at 8% 100%, #2e6b46 0 8deg, transparent 8deg 16deg, #35794f 16deg 22deg, transparent 22deg 30deg, #2e6b46 30deg 37deg, transparent 37deg 46deg, #35794f 46deg 52deg, transparent 52deg 60deg, #2e6b46 60deg 67deg, transparent 67deg 76deg, #35794f 76deg 82deg, transparent 82deg 90deg); background-size: 180px 44px; background-repeat: repeat-x; opacity: .9; }
-  .scene-reeds { position: absolute; bottom: 3%; left: 6%; width: 84px; height: 100px; background: repeating-linear-gradient(78deg, transparent 0 11px, #3f7d4b 12px 15px, transparent 16px 22px); transform: skewX(-8deg); opacity: .85; animation: reedSway 4s ease-in-out infinite alternate; transform-origin: bottom; }
-  @keyframes reedSway { from { transform: skewX(-11deg); } to { transform: skewX(-4deg); } }
-  .scene-pebbles { position: absolute; bottom: 5%; right: 4%; width: 100px; height: 26px; background: radial-gradient(ellipse at 15% 72%, #efe0bd 0 7px, transparent 8px), radial-gradient(ellipse at 50% 40%, #d6c49c 0 6px, transparent 7px), radial-gradient(ellipse at 86% 77%, #f2e4c4 0 8px, transparent 9px); }
-  .scene-motes { position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(255,255,255,.9) 0 1.6px, transparent 2.4px); background-size: 52px 52px; opacity: .55; animation: moteFloat 9s ease-in-out infinite alternate; }
-  @keyframes moteFloat { from { transform: translateY(6px); } to { transform: translateY(-8px); } }
-
-  .item { width: 74px; height: 78px; border-radius: 20px; background: rgba(255,253,245,.9); border: 2px solid rgba(24,49,74,.12); box-shadow: 0 7px 0 rgba(24,49,74,.2), 0 12px 16px rgba(24,49,74,.12); padding: 3px 2px 4px; justify-content: flex-start; gap: 0; backdrop-filter: blur(2px); }
-  .item.active { box-shadow: 0 0 0 3px #f9b83c, 0 7px 0 rgba(24,49,74,.2), 0 12px 16px rgba(24,49,74,.12); }
-  .item.fitted { box-shadow: 0 0 0 4px #52c66b, 0 7px 0 rgba(24,49,74,.2), 0 12px 16px rgba(24,49,74,.12); }
-  .item.shape-notch { clip-path: polygon(14% 0, 86% 0, 100% 20%, 86% 50%, 100% 80%, 86% 100%, 14% 100%, 0 80%, 14% 50%, 0 20%); }
-  .item.shape-diamond { clip-path: polygon(50% 0, 100% 24%, 82% 100%, 18% 100%, 0 24%); }
-  .item.shape-capsule { border-radius: 38px; }
-  .item-art { display: block; width: 56px; height: 52px; object-fit: contain; }
-  .item-label { font-family: 'Nunito Sans', sans-serif; font-size: 8px; font-weight: 900; color: #264258; max-width: 67px; margin-top: 0; }
-  .art-outline { fill: none; stroke: #18314a; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-
-  #binsRow { gap: 8px; padding: 9px 8px 0; }
-  .bin { position: relative; min-height: 92px; appearance: none; -webkit-appearance: none; border: 2px solid rgba(255,255,255,.68); border-radius: 14px 14px 9px 9px; padding: 17px 2px 7px; box-shadow: inset 0 -7px 0 rgba(0,0,0,.16), 0 4px 0 rgba(24,49,74,.18); font-size: .59rem; letter-spacing: .01em; text-shadow: 0 1px 0 rgba(0,0,0,.18); }
-  .bin::before { content: ''; position: absolute; height: 9px; left: -4px; right: -4px; top: 4px; border-radius: 8px; background: rgba(255,255,255,.34); border: 2px solid rgba(255,255,255,.3); }
-  .bin .bin-icon { display: none; }
-  .bin-mark { position: relative; display: block; width: 32px; height: 32px; margin: 0 auto 3px; color: white; object-fit: contain; filter: drop-shadow(0 2px 0 rgba(0,0,0,.17)); }
-  .bin-mark svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-  .bin:focus-visible, .ctrl-btn:focus-visible, button.big-btn:focus-visible { outline: 4px solid #ffdc66; outline-offset: 3px; }
-  .bin.flash-good { filter: brightness(1.2) saturate(1.45); transform: translateY(-3px); }
-
-  #creek { height: 54px; margin: 7px 8px 0; border: 2px solid rgba(24,49,74,.14); border-radius: 16px 16px 8px 8px; box-shadow: inset 0 4px rgba(255,255,255,.18); }
-  #creek::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 10px, rgba(255,255,255,.20) 10px 14px, transparent 14px 26px); background-size: 40px 100%; opacity: .9; animation: creekFlow 2.2s linear infinite; }
-  @keyframes creekFlow { from { background-position: 0 0; } to { background-position: 40px 0; } }
-  #creekBubbles { position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: .55;
-    background-image: radial-gradient(circle, rgba(255,255,255,.9) 0 2px, transparent 3px), radial-gradient(circle, rgba(255,255,255,.7) 0 1.5px, transparent 2.5px);
-    background-size: 46px 30px, 30px 22px; background-position: 0 0, 12px 8px;
-    animation: bubbleRise 2.8s linear infinite;
+  @media (max-width: 380px) {
+    #hud { gap: 7px; }
+    .hud-brand { font-size: .7rem; }
+    .hud-btn { padding: 0 3px; }
+    .preview-label { font-size: .62rem; }
   }
-  @keyframes bubbleRise { from { background-position: 0 12px, 12px 18px; } to { background-position: 0 -18px, 12px -14px; } }
-  #creekFish { position: absolute; top: 50%; left: -70px; width: 34px; height: 20px; z-index: 1; pointer-events: none;
-    background: #ff9d5c; border-radius: 50% 60% 60% 50%;
-    animation: fishSwim 9s linear infinite;
+  @media (orientation: landscape) and (max-height: 500px) {
+    #station { gap: 4px; padding: 7px; }
+    #missionName { min-height: 0; font-size: 1.05rem; }
+    #controls { grid-template-columns: 1fr 1fr; }
+    .steer { grid-column: 1 / -1; }
+    #btnSwitch { grid-column: 1 / -1; }
   }
-  #creekFish::before { content: ''; position: absolute; right: -9px; top: 2px; border-left: 11px solid #ff9d5c; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
-  #creekFish::after { content: ''; position: absolute; left: 7px; top: 6px; width: 4px; height: 4px; border-radius: 50%; background: #18314a; }
-  @keyframes fishSwim {
-    0% { left: -70px; transform: translateY(-50%); }
-    25% { transform: translateY(calc(-50% - 5px)); }
-    50% { transform: translateY(-50%); }
-    75% { transform: translateY(calc(-50% + 5px)); }
-    100% { left: 110%; transform: translateY(-50%); }
-  }
-  #creek-label { letter-spacing: .12em; font-size: .6rem; }
-  .muck { background: repeating-linear-gradient(90deg, rgba(0,0,0,.14) 0 12px, transparent 12px 24px), linear-gradient(180deg, rgba(119,83,48,.78), var(--creek-dirty)); background-size: 36px 100%, cover; animation: muckSwirl 5s linear infinite; }
-  @keyframes muckSwirl { from { background-position: 0 0, 0 0; } to { background-position: -36px 0, 0 0; } }
-  #controls { gap: 10px; padding: 10px 14px calc(13px + env(safe-area-inset-bottom, 0px)); }
-  .ctrl-btn { min-width: 64px; color: #24475d; background: var(--paper); border: 2px solid rgba(24,49,74,.1); border-radius: 15px; box-shadow: 0 4px 0 rgba(24,49,74,.17); }
-  #endStats { border: 2px solid rgba(24,49,74,.1); border-radius: 20px; box-shadow: 0 5px 0 rgba(24,49,74,.16); }
-  #endStats span { font-family: 'Nunito Sans', sans-serif; color: #477086; opacity: 1; letter-spacing: .12em; }
-  /* ---------- Tutorial + coach hints + easy controls ---------- */
-  #coachHint {
-    margin: 6px 14px 0; background: #18314a; color: #fff; border-radius: 12px;
-    padding: 8px 12px; font-size: .8rem; font-weight: 900; text-align: center;
-    box-shadow: 0 3px 0 rgba(24,49,74,.2); z-index: 9; line-height: 1.35;
-  }
-  #coachHint.hidden { display: none !important; }
-  #coachHint .coach-key {
-    display: inline-block; background: #ffdc66; color: #18314a; border-radius: 8px;
-    padding: 1px 8px; margin: 0 2px; font-weight: 900;
-  }
-  #tutorialOverlay {
-    position: absolute; inset: 0; z-index: 30; display: flex; align-items: center;
-    justify-content: center; padding: 22px; background: rgba(24,49,74,.55);
-  }
-  #tutorialOverlay.hidden { display: none !important; }
-  #tutorialCard {
-    background: var(--paper); border-radius: 22px; padding: 22px 20px; max-width: 340px;
-    width: 100%; box-shadow: 0 10px 0 rgba(24,49,74,.25); text-align: center;
-    border: 2px solid rgba(24,49,74,.12);
-  }
-  #tutorialCard h2 { font-family: 'Bungee', cursive; margin: 0 0 4px; font-size: 1.25rem; color: var(--navy); }
-  #tutorialStep { font-size: .68rem; font-weight: 900; letter-spacing: .12em; color: #477086; }
-  #tutorialArt { font-size: 2.6rem; line-height: 1; margin: 6px 0 2px; }
-  #tutorialText { font-size: .92rem; font-weight: 800; line-height: 1.5; color: #24475d; min-height: 66px; margin: 8px 0; }
-  #tutorialText .coach-key {
-    display: inline-block; background: #18314a; color: #fff; border-radius: 8px;
-    padding: 1px 8px; margin: 0 2px; font-weight: 900;
-  }
-  #tutorialDots { display: flex; gap: 6px; justify-content: center; margin: 6px 0 10px; }
-  #tutorialDots span { width: 9px; height: 9px; border-radius: 50%; background: rgba(24,49,74,.18); }
-  #tutorialDots span.on { background: #ec5a3b; }
-  #tutorialBtns { display: flex; gap: 8px; justify-content: center; }
-  #tutorialBtns .ctrl-btn { flex: 1; font-size: .95rem; padding: 12px 8px; min-height: 52px; }
-  #tutorialBtns .primary { background: #ec5a3b; color: #fff; border-color: rgba(255,255,255,.5); }
-  .btn-secondary {
-    font-family: 'Bungee', cursive; font-size: .85rem; background: rgba(255,253,245,.9);
-    color: #24475d; border: 2px solid rgba(24,49,74,.14); border-radius: 14px;
-    padding: 10px 22px; box-shadow: 0 4px 0 rgba(24,49,74,.17); cursor: pointer;
-  }
-  #controls .ctrl-btn { min-width: 72px; min-height: 56px; font-size: 1.35rem; }
-  #btnDrop {
-    flex: 1; background: #ec5a3b; color: #fff; border: 2px solid rgba(255,255,255,.5);
-    font-size: 1rem; letter-spacing: .05em;
-  }
-  .item { touch-action: none; }
-  #field { touch-action: pan-y; }
-  /* ---------- Intuitive controls + visual clarity + game feel ---------- */
-  .bin { min-height: 100px; font-size: .66rem; padding-top: 19px; }
-  .hud-icon-btn {
-    background: rgba(255,253,245,.92); border: 2px solid rgba(24,49,74,.1);
-    border-radius: 12px; box-shadow: 0 4px 0 rgba(24,49,74,.17);
-    font-size: 1rem; min-width: 44px; min-height: 44px; cursor: pointer; color: #24475d;
-  }
-  .hud-icon-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(24,49,74,.17); }
-  #timeBarWrap {
-    width: 100%; height: 8px; padding: 0 14px 2px; z-index: 5;
-  }
-  #timeBarTrack { height: 8px; border-radius: 99px; background: rgba(24,49,74,.15); overflow: hidden; }
-  #timeBar { height: 100%; width: 100%; border-radius: 99px; background: linear-gradient(90deg, #52c66b, #a7d477); transition: width .2s linear; }
-  #timeBar.low { background: linear-gradient(90deg, #e9553f, #f3a74b); }
-  #laneGuide {
-    position: absolute; top: 0; bottom: 0; width: 25%; left: 0;
-    background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,220,102,.30));
-    border-left: 2px dashed rgba(24,49,74,.18); border-right: 2px dashed rgba(24,49,74,.18);
-    pointer-events: none; z-index: 1; transition: left .12s ease; border-radius: 6px;
-  }
-  #dropGhost {
-    position: absolute; bottom: 4px; width: 60px; height: 18px; border-radius: 8px;
-    background: rgba(255,255,255,.55); border: 2px dashed rgba(24,49,74,.35);
-    pointer-events: none; z-index: 2; transform: translateX(-50%); transition: left .12s ease;
-  }
-  #dropGhost.ready { background: rgba(82,198,107,.5); border-color: #287d45; border-style: solid; }
-  #fitGhost {
-    position: absolute; width: var(--item-size, 74px); height: var(--item-size, 78px); border-radius: 20px;
-    border: 3px dashed #52c66b; background: rgba(82,198,107,.18);
-    box-shadow: 0 0 0 3px rgba(82,198,107,.45), 0 0 18px rgba(82,198,107,.5);
-    pointer-events: none; z-index: 2; opacity: 0; transition: opacity .15s ease;
-  }
-  #fitGhost.shape-notch { clip-path: polygon(14% 0, 86% 0, 100% 20%, 86% 50%, 100% 80%, 86% 100%, 14% 100%, 0 80%, 14% 50%, 0 20%); }
-  #fitGhost.shape-diamond { clip-path: polygon(50% 0, 100% 24%, 82% 100%, 18% 100%, 0 24%); }
-  #fitGhost.shape-capsule { border-radius: 38px; }
-  #fitGhost::after {
-    content: 'TARGET FIT ⟳'; position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%);
-    font-family: 'Bungee', cursive; font-size: .55rem; color: #fff; letter-spacing: .08em;
-    background: #287d45; border-radius: 6px; padding: 1px 7px; white-space: nowrap;
-  }
-  .orient-tick {
-    position: absolute; top: 3px; left: 50%; transform: translateX(-50%);
-    width: 0; height: 0; pointer-events: none;
-    border-left: 8px solid transparent; border-right: 8px solid transparent;
-    border-top: 11px solid #ec5a3b;
-    filter: drop-shadow(0 1px 0 rgba(255,255,255,.8));
-  }
-  .item.no-rot .orient-tick { display: none; }
-  .bin.hint-good { outline: 4px solid #52c66b; outline-offset: 2px; transform: translateY(-3px); }
-  .bin.hint-rotate { outline: 4px dashed #ff9800; outline-offset: 2px; transform: translateY(-2px); filter: brightness(1.1); }
-  .bin.hint-wrong { outline: 4px solid rgba(217,69,69,.75); outline-offset: 2px; }
-  .item.needs-rotation {
-    box-shadow: 0 0 0 4px #ff9800, 0 0 16px rgba(255,152,0,.7), 0 8px 0 rgba(24,49,74,.24);
-    animation: rotateNeedPulse 1s ease-in-out infinite;
-  }
-  @keyframes rotateNeedPulse {
-    0%, 100% { box-shadow: 0 0 0 4px #ff9800, 0 0 12px rgba(255,152,0,.5), 0 8px 0 rgba(24,49,74,.24); }
-    50% { box-shadow: 0 0 0 6px #ffb74d, 0 0 22px rgba(255,152,0,.85), 0 8px 0 rgba(24,49,74,.24); }
-  }
-  .item.fitted { animation: fitPulse .8s ease-in-out infinite; }
-  @keyframes fitPulse {
-    0%, 100% { box-shadow: 0 0 0 4px #52c66b, 0 7px 0 rgba(24,49,74,.2); }
-    50% { box-shadow: 0 0 0 7px rgba(82,198,107,.65), 0 7px 0 rgba(24,49,74,.2); }
-  }
-  .spin-badge {
-    position: absolute; top: -12px; right: -12px; z-index: 4;
-    background: #e65100; color: #fff; font-family: 'Bungee', cursive;
-    font-size: .62rem; border-radius: 999px; padding: 3px 8px;
-    border: 2px solid rgba(255,255,255,.9); box-shadow: 0 3px 6px rgba(0,0,0,.25);
-    pointer-events: none; white-space: nowrap;
-  }
-  .spin-badge.done { background: #287d45; color: #fff; border-color: #a8f5ba; }
-  #btnRotate.btn-rotate-needed {
-    background: #e65100 !important; color: #fff !important;
-    box-shadow: 0 0 0 4px #ffb74d, 0 0 16px rgba(255,152,0,.8), 0 4px 0 #b23c00 !important;
-    animation: rotateBtnPulse .9s ease-in-out infinite;
-  }
-  @keyframes rotateBtnPulse {
-    0%, 100% { transform: scale(1.04); }
-    50% { transform: scale(1.12); }
-  }
-  #btnRotate.btn-rotate-fitted {
-    background: #287d45 !important; color: #fff !important;
-    box-shadow: 0 4px 0 #1b532e !important;
-  }
-  .mission-rot-tag {
-    display: inline-block; font-size: .68rem; font-weight: 900; padding: 2px 8px;
-    border-radius: 999px; margin-left: 8px; vertical-align: middle; letter-spacing: .04em;
-  }
-  .mission-rot-tag.needs-rot { background: #e65100; color: #fff; border: 1px solid #ffb74d; }
-  .mission-rot-tag.fit-rot { background: #287d45; color: #fff; border: 1px solid #a8f5ba; }
-  .mission-rot-tag.ok-rot { background: #176580; color: #d9f0f7; border: 1px solid rgba(255,255,255,.3); }
-  #pauseOverlay {
-    position: absolute; inset: 0; z-index: 40; display: flex; align-items: center;
-    justify-content: center; background: rgba(24,49,74,.6); padding: 22px;
-  }
-  #pauseOverlay.hidden { display: none !important; }
-  #pauseCard {
-    background: var(--paper); border-radius: 22px; padding: 24px 22px; max-width: 300px;
-    width: 100%; text-align: center; border: 2px solid rgba(24,49,74,.12);
-    box-shadow: 0 10px 0 rgba(24,49,74,.25);
-  }
-  #pauseCard h2 { font-family: 'Bungee', cursive; margin: 0 0 12px; color: var(--navy); }
-  #pauseCard .ctrl-btn { width: 100%; margin-top: 8px; font-size: 1rem; min-height: 52px; }
-  #bestLine {
-    font-weight: 900; font-size: .8rem; color: #176580; background: rgba(255,255,255,.72);
-    border: 2px solid rgba(23,101,128,.16); border-radius: 999px; padding: 6px 14px;
-  }
-  #app.shake { animation: appShake .3s ease; }
-  @keyframes appShake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-6px); }
-    50% { transform: translateX(5px); }
-    75% { transform: translateX(-3px); }
-  }
-  #creek::after {
-    content: ''; position: absolute; top: 3px; left: -40%; width: 60%; height: 6px; border-radius: 99px;
-    background: rgba(255,255,255,.5); animation: creekShimmer 3.2s ease-in-out infinite;
-  }
-  @keyframes creekShimmer { 0% { left: -40%; } 100% { left: 110%; } }
-  .confetti-bit {
-    position: absolute; top: -12px; width: 9px; height: 13px; border-radius: 2px;
-    z-index: 50; pointer-events: none; animation: confettiFall 1.8s ease-in forwards;
-  }
-  @keyframes confettiFall {
-    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-    100% { transform: translateY(420px) rotate(540deg); opacity: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .item.fitted { animation: none; }
-    #app.shake { animation: none; }
-    #app::before { animation: none; }
-    #creek::after { animation: none; display: none; }
-    #creek::before, #creekBubbles, #creekFish, .muck { animation: none; }
-    .scene-sun::before, .scene-cloud, .scene-birds, .scene-reeds, .scene-motes { animation: none; }
-    .confetti-bit { animation-duration: .01s; }
-  }
-  @media (min-width: 600px) { #app { height: min(94vh, 880px); border-radius: 30px; box-shadow: 0 20px 70px rgba(24,49,74,.27); border: 8px solid rgba(255,255,255,.7); } }
-  /* Final scene pass: quiet sky, larger mission piece, and a creek worth saving. */
-  #app::before, .scene-motes { display: none; }
-  :root { --item-size:106px; }
-  #missionBanner { margin:4px 14px 8px; min-height:38px; align-self:stretch; display:flex; align-items:center; justify-content:center; background:#18314a; color:#fff; border:2px solid rgba(255,255,255,.75); border-radius:13px; box-shadow:0 4px 0 rgba(24,49,74,.2); font-weight:900; letter-spacing:.06em; font-size:.86rem; text-transform:uppercase; }
-  #missionBanner strong { color:#ffdc66; margin-left:5px; }
-  .item { width:var(--item-size); height:var(--item-size); border:3px solid #18314a; background:#fffdf5; box-shadow:0 8px 0 rgba(24,49,74,.24),0 14px 18px rgba(24,49,74,.15); padding:5px; align-items:center; justify-content:center; }
-  .item-art { width:calc(var(--item-size) * .83); height:calc(var(--item-size) * .83); }
-  .item-label { display:none; }
-  .item.active { box-shadow:0 0 0 4px #ffca48,0 8px 0 rgba(24,49,74,.24),0 14px 18px rgba(24,49,74,.15); }
-  #fitGhost { width:var(--item-size); height:var(--item-size); border-radius:20px; }
-  .bin { transition:transform .12s ease,filter .15s ease,box-shadow .12s ease; }
-  .bin.selected { transform:scale(1.08) translateY(-4px); outline:3px solid #fff; outline-offset:2px; z-index:5; }
-  #laneGuide { background:linear-gradient(180deg,color-mix(in srgb,var(--lane-color,#ffdc66) 32%,transparent),color-mix(in srgb,var(--lane-color,#ffdc66) 14%,transparent)); border:0; box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--lane-color,#ffdc66) 72%,white); }
-  #creek { height:104px; flex:none; margin-top:8px; border:4px solid #397b63; background:linear-gradient(180deg,#55c8cf,#268eae); border-radius:24px 24px 12px 12px; box-shadow:inset 0 7px rgba(255,255,255,.28),0 5px 0 rgba(24,49,74,.12); }
-  #creek-label { font-size:.78rem; letter-spacing:.16em; text-shadow:0 2px 3px rgba(24,49,74,.7); }
-  #creekFish { width:38px; height:23px; border:2px solid #18314a; border-radius:58% 48% 48% 58%; background:linear-gradient(145deg,#ffd477 0 30%,#ff9d5c 31% 100%); box-shadow:inset 0 -4px rgba(183,81,48,.22); }
-  #creekFish::before { right:auto; left:-12px; top:3px; border-left:0; border-right:13px solid #ff9d5c; border-top:8px solid transparent; border-bottom:8px solid transparent; filter:drop-shadow(-1px 0 #18314a); }
-  #creekFish::before { transform-origin:right center; animation:tailWag .32s ease-in-out infinite alternate; }
-  @keyframes tailWag { from { transform:rotate(-24deg) scaleX(.9); } to { transform:rotate(24deg) scaleX(1.08); } }
-  #creekFish::after { left:auto; right:8px; top:5px; width:5px; height:5px; border:1px solid white; background:#18314a; box-shadow:0 0 0 1px rgba(24,49,74,.2); }
-  #creek.sparkle { animation:creekPop .55s ease; }
-  @keyframes creekPop { 50% { filter:brightness(1.3); transform:scaleY(1.06); } }
-  .success-spark { position:absolute; width:8px; height:8px; border-radius:50%; z-index:8; pointer-events:none; background:var(--spark,#ffdc66); box-shadow:0 0 10px var(--spark,#ffdc66); animation:sparkFly .65s ease-out forwards; }
-  @keyframes sparkFly { to { transform:translate(var(--dx),-52px) scale(.2); opacity:0; } }
-  #btnDrop { background:#32834c; box-shadow:0 4px 0 #1e5834; }
-  @media (max-height:700px) { :root { --item-size:92px; } #creek { height:78px; } }
-  @media (min-width:600px) and (orientation:portrait) {
-    #app { width:min(100%,780px); max-width:780px; height:100dvh; max-height:none; border-radius:0; border:0; }
-    #hud { padding:18px 24px 10px; gap:14px; }
-    .hud-block { min-width:96px; padding:9px 16px; font-size:1.15rem; }
-    #timeBarWrap { padding-inline:24px; }
-    #missionBanner { margin:8px 24px 12px; min-height:50px; font-size:1rem; }
-    :root { --item-size:120px; }
-    #binsRow { gap:14px; padding:14px 20px 0; }
-    .bin { min-height:116px; font-size:.76rem; }
-    .bin-mark { width:40px; height:40px; }
-    #creek { height:120px; margin-inline:20px; width:calc(100% - 40px); }
-    #controls { gap:16px; padding:14px 24px calc(20px + env(safe-area-inset-bottom, 0px)); }
-    #controls .ctrl-btn { min-height:68px; font-size:1.5rem; }
-  }
-  @media (min-width:600px) and (orientation:portrait) and (max-height:700px) { :root { --item-size:92px; } #creek { height:78px; } .bin { min-height:100px; } }
-  @media (prefers-reduced-motion: reduce) { #creekFish::before { animation:none; } }
+  @media (hover: hover) { button:not(:disabled):hover { filter: brightness(.93); } }
+  @media (prefers-reduced-motion: reduce) { .piece { transition: none; } .float-score { animation: none; } }
 </style>
 </head>
 <body>
 <div id="app">
-
-  <!-- START SCREEN -->
-  <div class="screen" id="startScreen">
-    <h1 class="title">SORT <span>RUSH</span></h1>
-    <p class="subtitle start-copy">Start with simple sorting, then rotate each shaped piece until it fits its target bin. Keep the creek clean.</p>
-    <div class="legend">
-      <div class="legend-item"><span class="legend-dot" style="background:var(--landfill)"></span>Landfill</div>
-      <div class="legend-item"><span class="legend-dot" style="background:var(--recycling)"></span>Recycling</div>
-      <div class="legend-item"><span class="legend-dot" style="background:var(--compost)"></span>Compost</div>
-      <div class="legend-item"><span class="legend-dot" style="background:var(--electronic)"></span>Electronic</div>
-    </div>
-    <button class="big-btn" id="startBtn">START</button>
-    <button class="btn-secondary" id="howBtn">HOW TO PLAY</button>
-    <div id="bestLine">BEST: 0</div>
-    <p class="subtitle control-hint">Tap a bin, or use ← → and space to drop. ↑ spins for fun.</p>
-  </div>
-
-  <!-- GAME SCREEN -->
-  <div class="screen hidden" id="gameScreen" style="padding:0; justify-content:flex-start;">
-    <div id="hud" style="width:100%;">
-      <div class="hud-block"><span class="hud-label">SCORE</span><span id="scoreVal" aria-live="polite" aria-atomic="true">0</span></div>
-      <div class="hud-block"><span class="hud-label">TIME</span><span id="timeVal">60</span></div>
-      <div class="hud-block"><span class="hud-label">CREEK</span><span id="missVal">0/8</span></div>
-      <button class="hud-icon-btn" id="btnPause" aria-label="Pause game">⏸</button>
-      <button class="hud-icon-btn" id="btnMute" aria-label="Toggle sound">♪</button>
-    </div>
-    <div id="timeBarWrap" aria-hidden="true"><div id="timeBarTrack"><div id="timeBar"></div></div></div>
-    <div id="comboBadge">Combo x1</div>
-    <div id="fitGuide" class="hidden" aria-live="polite"></div>
-    <div id="coachHint" class="hidden" aria-live="polite"></div>
-    <div id="missionBanner">SORT THIS:<strong id="missionName">READY</strong></div>
-    <div id="field">
-      <div class="game-scene" aria-hidden="true">
-        <div class="scene-mountains"></div><div class="scene-sun"></div><div class="scene-cloud"></div><div class="scene-cloud two"></div><div class="scene-birds"></div><div class="scene-pines"></div><div class="scene-hills"></div><div class="scene-reeds"></div><div class="scene-pebbles"></div><div class="scene-motes"></div>
+  <main id="startScreen">
+    <div class="start-content">
+      <p class="eyebrow">Save the creek</p>
+      <h1 class="title">Sort Rush</h1>
+      <p class="start-copy">Catch falling waste, turn pieces to fit, and send them to the right bin.</p>
+      <div class="mode-options">
+        <button class="mode-card kid" id="startBtn" aria-label="Start Kid Explorer mode">
+          <span class="mode-name">Kid Explorer</span><span class="mode-desc">90 seconds · One piece at a time</span><span class="mode-best" id="kidBest">Best 0</span>
+        </button>
+        <button class="mode-card rush" id="rushStartBtn" aria-label="Start Rush Racer mode for young adults">
+          <span class="mode-name">Rush Racer</span><span class="mode-desc">75 seconds · Faster, up to two pieces</span><span class="mode-best" id="rushBest">Best 0</span>
+        </button>
       </div>
-      <div id="laneGuide" aria-hidden="true"></div>
-      <div id="fitGhost" aria-hidden="true"></div>
-      <div id="dropGhost" aria-hidden="true"></div>
+      <button class="text-btn" id="howButton">How to play</button>
     </div>
-    <div id="binsRow">
-      <button class="bin landfill" data-bin="landfill" aria-label="Drop in landfill"><img class="bin-mark" src="assets/bins/landfill.png" alt="">Landfill</button>
-      <button class="bin recycling" data-bin="recycling" aria-label="Drop in recycling"><img class="bin-mark" src="assets/bins/recycling.png" alt="">Recycle</button>
-      <button class="bin compost" data-bin="compost" aria-label="Drop in compost"><img class="bin-mark" src="assets/bins/compost.png" alt="">Compost</button>
-      <button class="bin electronic" data-bin="electronic" aria-label="Drop in electronic waste"><img class="bin-mark" src="assets/bins/electronic.png" alt="">E-Waste</button>
-    </div>
-    <div id="creek"><div class="muck" id="muck"></div><div id="creekBubbles" aria-hidden="true"></div><div id="creekFish" aria-hidden="true"></div><span id="creek-label">THE CREEK</span></div>
-    <div id="controls">
-      <button class="ctrl-btn" id="btnLeft" aria-label="Move left">◀</button>
-      <button class="ctrl-btn" id="btnRotate" aria-label="Rotate item to fit">⟳</button>
-      <button class="ctrl-btn" id="btnRight" aria-label="Move right">▶</button>
-      <button class="ctrl-btn" id="btnDrop" aria-label="Drop item fast">DROP ⬇</button>
-    </div>
-  </div>
+  </main>
 
-  <!-- TUTORIAL OVERLAY -->
-  <div id="tutorialOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
-    <div id="tutorialCard">
-      <div id="tutorialStep">STEP 1 OF 3</div>
-      <h2 id="tutorialTitle">Move it</h2>
-      <div id="tutorialArt" aria-hidden="true">◀ 📦 ▶</div>
+  <main class="hidden" id="gameScreen" tabindex="-1" aria-label="Sort Rush play area">
+    <header id="hud">
+      <span class="hud-brand">Sort Rush</span>
+      <div class="hud-block"><span class="hud-label">Score</span><span id="scoreVal" aria-live="polite" aria-atomic="true">0</span></div>
+      <div class="hud-block"><span class="hud-label">Time</span><span id="timeVal">90</span></div>
+      <div class="hud-block"><span class="hud-label">Creek spills</span><span id="missVal">0/6</span></div>
+      <div class="hud-actions">
+        <button class="hud-btn" id="btnMute" aria-label="Mute sound" aria-pressed="false">Sound</button>
+        <button class="hud-btn" id="btnPause">Pause</button>
+      </div>
+    </header>
+    <section class="arena" aria-label="Falling pieces and bins">
+      <div id="field">
+        <div class="game-scene" aria-hidden="true"></div>
+        <div class="lane-lines" aria-hidden="true"></div>
+        <div id="laneGuide" class="hidden" aria-hidden="true"></div>
+      </div>
+      <div id="binsRow">
+        <button class="bin" data-bin="landfill"><img class="bin-mark" src="assets/bins/landfill.png" alt="">Landfill</button>
+        <button class="bin" data-bin="recycling"><img class="bin-mark" src="assets/bins/recycling.png" alt="">Recycle</button>
+        <button class="bin" data-bin="compost"><img class="bin-mark" src="assets/bins/compost.png" alt="">Compost</button>
+        <button class="bin" data-bin="electronic"><img class="bin-mark" src="assets/bins/electronic.png" alt="">E-waste</button>
+      </div>
+    </section>
+    <section id="station" aria-label="Piece controls">
+      <h1 id="missionName" aria-live="polite">Next piece…</h1>
+      <div id="inspection">
+        <div class="preview-box" role="group"><span class="preview-label">Now</span><div class="preview-art" id="currentPreview" aria-hidden="true"></div></div>
+        <div class="preview-box goal" role="group"><span class="preview-label">Match this</span><div class="preview-art" id="targetPreview" aria-hidden="true"></div></div>
+      </div>
+      <div id="controls">
+        <button class="ctrl-btn" id="btnRotate" aria-label="Turn clockwise 90 degrees">↻ Turn</button>
+        <button class="ctrl-btn primary" id="btnDrop">↓ Drop</button>
+        <div class="steer">
+          <button class="ctrl-btn" id="btnLeft" aria-label="Move left">← Left</button>
+          <button class="ctrl-btn" id="btnRight" aria-label="Move right">Right →</button>
+        </div>
+        <button class="ctrl-btn" id="btnSwitch">Switch piece</button>
+      </div>
+      <p id="fitStatus" role="status"></p>
+    </section>
+  </main>
+
+  <div id="tutorialOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
+    <div class="dialog-card">
+      <p class="preview-label" id="tutorialStep"></p>
+      <h2 id="tutorialTitle"></h2>
+      <div id="tutorialArt" aria-hidden="true"></div>
       <p id="tutorialText"></p>
-      <div id="tutorialDots"><span class="on"></span><span></span><span></span></div>
       <div id="tutorialBtns">
-        <button class="ctrl-btn" id="tutBack">BACK</button>
-        <button class="ctrl-btn primary" id="tutNext">NEXT</button>
+        <button class="ctrl-btn" id="tutClose">Close</button>
+        <button class="ctrl-btn" id="tutBack">Back</button>
+        <button class="ctrl-btn primary" id="tutNext">Next</button>
       </div>
     </div>
   </div>
 
-  <!-- PAUSE OVERLAY -->
-  <div id="pauseOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
-    <div id="pauseCard">
-      <h2 id="pauseTitle">PAUSED</h2>
-      <button class="ctrl-btn primary" id="resumeBtn" style="background:#ec5a3b;color:#fff;">RESUME</button>
-      <button class="ctrl-btn" id="restartBtn">RESTART</button>
-      <button class="ctrl-btn" id="quitBtn">QUIT TO MENU</button>
+  <div id="pauseOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <div class="dialog-card">
+      <h2 id="pauseTitle">Paused</h2>
+      <button class="ctrl-btn primary" id="resumeBtn">Resume</button>
+      <button class="ctrl-btn" id="restartBtn">Restart</button>
+      <button class="ctrl-btn" id="quitBtn">Choose mode</button>
     </div>
   </div>
 
-  <!-- END SCREEN -->
-  <div class="screen hidden" id="endScreen">
-    <h1 class="title" id="endTitle">CREEK SAVED!</h1>
-    <p class="subtitle" id="endSubtitle">You kept the water clean.</p>
-    <div id="endStats">
-      <span>FINAL SCORE</span>
-      <div id="finalScore">0</div>
-      <span id="bestStats">BEST 0</span>
+  <main class="hidden" id="endScreen">
+    <div class="end-content">
+      <h1 class="title" id="endTitle"></h1>
+      <p id="endSubtitle"></p>
+      <div id="endStats">
+        <span class="eyebrow">Final score</span>
+        <strong id="finalScore">0</strong>
+        <span id="runStats"></span>
+        <span id="bestStats"></span>
+      </div>
+      <button class="ctrl-btn primary" id="retryBtn">Play again</button>
+      <button class="text-btn" id="menuBtn">Choose mode</button>
     </div>
-    <button class="big-btn" id="retryBtn">PLAY AGAIN</button>
-  </div>
-
+  </main>
 </div>
 
 <script>
 (function(){
   const LANES = ['landfill','recycling','compost','electronic'];
+  const MODES = {
+    kids: { gameLength: 90, maxMisses: 6, scoreMultiplier: 1, slowFactor: 0.4, slowZone: 150 },
+    rush: { gameLength: 75, maxMisses: 6, scoreMultiplier: 1.25, slowFactor: 0.7, slowZone: 70 },
+  };
   const ITEMS = [
     { type:'foil-tray', label:'Aluminum Foil Tray', bin:'recycling' },
     { type:'plastic-bottle', label:'Plastic Bottle', bin:'recycling' },
     { type:'lettuce', label:'Lettuce Leaves', bin:'compost' },
     { type:'orange-peel', label:'Orange Peel', bin:'compost' },
-    { type:'ceramic-mug', label:'Broken Mug', bin:'landfill' },
+    { type:'ceramic-mug', label:'Ceramic Mug', bin:'landfill' },
     { type:'earbuds', label:'Old Earbuds', bin:'electronic' },
     { type:'computer-mouse', label:'Old Computer Mouse', bin:'electronic' },
-    { type:'toy-car', label:'Broken Toy Car', bin:'electronic' },
+    { type:'toy-car', label:'Battery-Powered Toy', bin:'electronic' },
     { type:'banana', label:'Banana Peel', bin:'compost' },
     { type:'apple', label:'Apple Core', bin:'compost' },
     { type:'eggshell', label:'Eggshells', bin:'compost' },
@@ -812,49 +360,42 @@
     { type:'can', label:'Aluminum Can', bin:'recycling' },
     { type:'box', label:'Cardboard Box', bin:'recycling' },
     { type:'bottle', label:'Glass Bottle', bin:'recycling' },
-    { type:'paper', label:'Newspaper', bin:'recycling' },
-    { type:'battery', label:'Batteries', bin:'electronic' },
+    { type:'paper', label:'Paper', bin:'recycling' },
+    { type:'battery', label:'Battery', bin:'electronic' },
     { type:'phone', label:'Old Phone', bin:'electronic' },
     { type:'cable', label:'Charger Cable', bin:'electronic' },
     { type:'bulb', label:'Old Lightbulb', bin:'electronic' },
     { type:'pizza', label:'Greasy Pizza Box', bin:'landfill', tricky:true },
-    { type:'cup', label:'Styrofoam Cup', bin:'landfill', tricky:true },
+    { type:'cup', label:'Foam Cup', bin:'landfill', tricky:true },
     { type:'wrapper', label:'Candy Wrapper', bin:'landfill' },
     { type:'bandage', label:'Used Bandage', bin:'landfill' },
   ];
 
-  const field = document.getElementById('field');
-  const SCENE_HTML = field.innerHTML;
-  const startScreen = document.getElementById('startScreen');
-  const gameScreen = document.getElementById('gameScreen');
-  const endScreen = document.getElementById('endScreen');
-  const scoreVal = document.getElementById('scoreVal');
-  const timeVal = document.getElementById('timeVal');
-  const missVal = document.getElementById('missVal');
-  const muck = document.getElementById('muck');
-  const comboBadge = document.getElementById('comboBadge');
-  const fitGuide = document.getElementById('fitGuide');
-  const coachHint = document.getElementById('coachHint');
-  const tutorialOverlay = document.getElementById('tutorialOverlay');
-  const pauseOverlay = document.getElementById('pauseOverlay');
-  let laneGuide = document.getElementById('laneGuide');
-  let dropGhost = document.getElementById('dropGhost');
-  let fitGhost = document.getElementById('fitGhost');
-  const creekFish = document.getElementById('creekFish');
-  const timeBar = document.getElementById('timeBar');
-  const binsRow = document.getElementById('binsRow');
-  const app = document.getElementById('app');
-  const bins = Array.from(document.querySelectorAll('.bin'));
+  const byId = id => document.getElementById(id);
+  const field = byId('field');
+  const app = byId('app');
+  const startScreen = byId('startScreen');
+  const gameScreen = byId('gameScreen');
+  const endScreen = byId('endScreen');
+  const scoreVal = byId('scoreVal');
+  const timeVal = byId('timeVal');
+  const missVal = byId('missVal');
+  const laneGuide = byId('laneGuide');
+  const fitStatus = byId('fitStatus');
+  const missionName = byId('missionName');
+  const currentPreview = byId('currentPreview');
+  const targetPreview = byId('targetPreview');
+  const tutorialOverlay = byId('tutorialOverlay');
+  const pauseOverlay = byId('pauseOverlay');
+  const binsRow = byId('binsRow');
+  const bins = Array.from(binsRow.querySelectorAll('.bin'));
+  const btnSwitch = byId('btnSwitch');
+  const rotateButton = byId('btnRotate');
+  const dropButton = byId('btnDrop');
+  let selectedMode = 'kids';
+  try { selectedMode = localStorage.getItem('sortRushMode') === 'rush' ? 'rush' : 'kids'; } catch (_) {}
+  const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const GAME_LENGTH = 90; // seconds
-  const MAX_MISSES = 8;
-  const ITEM_SIZE = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--item-size')) || 106;
-  // Keep a small landing cushion without undoing the faster fall pace.
-  const LANDING_SLOW_ZONE = 110;
-  const LANDING_SLOW_FACTOR = 0.82;
-  const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // ---------- Tiny sound engine (no assets, mutable, gesture-safe) ----------
   let audioCtx = null;
   function tone(freq, dur, type, delay, gainVal){
     if (state && state.muted) return;
@@ -887,713 +428,500 @@
   function buzz(pattern){
     try { if (navigator.vibrate && !REDUCED_MOTION) navigator.vibrate(pattern); } catch (_) {}
   }
-  function loadBest(){ try { return parseInt(localStorage.getItem('sortRushBest') || '0', 10) || 0; } catch (_) { return 0; } }
-  function saveBest(v){ try { localStorage.setItem('sortRushBest', String(v)); } catch (_) {} }
+  function loadBest(mode = selectedMode){ try { return parseInt(localStorage.getItem('sortRushBest_' + mode) || '0', 10) || 0; } catch (_) { return 0; } }
+  function saveBest(v, mode = selectedMode){ try { localStorage.setItem('sortRushBest_' + mode, String(v)); } catch (_) {} }
   function refreshBestLine(){
-    const el = document.getElementById('bestLine');
-    if (el) el.textContent = 'BEST: ' + loadBest();
-    const bs = document.getElementById('bestStats');
-    if (bs) bs.textContent = 'BEST ' + loadBest();
+    byId('kidBest').textContent = 'Best ' + loadBest('kids');
+    byId('rushBest').textContent = 'Best ' + loadBest('rush');
   }
 
   let state;
 
-  function resetState(){
+  function resetState(mode = selectedMode){
+    selectedMode = MODES[mode] ? mode : 'kids';
+    const config = MODES[selectedMode];
     state = {
+      mode: selectedMode,
+      duration: config.gameLength,
+      maxMisses: config.maxMisses,
       score: 0,
       misses: 0,
       combo: 0,
-      sortedCount: 0,
-      timeLeft: GAME_LENGTH,
+      correctCount: 0,
+      bestCombo: 0,
+      timeLeft: config.gameLength,
       elapsed: 0,
       activeItem: null,
       items: [],
       running: false,
       paused: false,
       muted: false,
-      lastSpawn: -999,
-      spawnInterval: 2.4,
+      lastSpawn: 0,
       lastFrame: null,
+      frameId: null,
     };
+    app.dataset.mode = selectedMode;
     try { state.muted = localStorage.getItem('sortRushMuted') === '1'; } catch (_) {}
+    try { localStorage.setItem('sortRushMode', selectedMode); } catch (_) {}
   }
 
   function fieldHeight(){ return field.clientHeight; }
-  function fieldWidth(){ return field.clientWidth; }
+  function itemSize(item){ return item.el.offsetWidth; }
+  function fallScale(){ return Math.max(0.6, Math.min(1.2, fieldHeight() / 420)); }
   function laneCenterX(laneIndex){
-    const laneW = fieldWidth() / 4;
+    const laneW = field.clientWidth / LANES.length;
     return laneW * laneIndex + laneW/2;
   }
 
-  function difficultyFor(elapsed){
-    if (elapsed < 15) return { speed: 92, spawnInterval: 4.6, rotationChance: 0 };
-    if (elapsed < 35) return { speed: 126, spawnInterval: 3.6, rotationChance: 0.3 };
-    return { speed: Math.min(220, 150 + (elapsed - 35) * 1.4), spawnInterval: Math.max(2.0, 3.0 - (elapsed - 35) * 0.03), rotationChance: 0.55 };
+  function difficultyFor(elapsed, mode = state?.mode || selectedMode){
+    if (elapsed < 15) return mode === 'rush'
+      ? { speed: 120, spawnInterval: 3.2, rotationChance: 0.7, concurrent: 1 }
+      : { speed: 92, spawnInterval: 4.6, rotationChance: 0, concurrent: 1 };
+    if (elapsed < 35) return mode === 'rush'
+      ? { speed: 156, spawnInterval: 2.35, rotationChance: 0.85, concurrent: 2 }
+      : { speed: 126, spawnInterval: 3.6, rotationChance: 0.4, concurrent: 1 };
+    return mode === 'rush'
+      ? { speed: Math.min(240, 180 + (elapsed - 35) * 1.6), spawnInterval: Math.max(1.25, 2.05 - (elapsed - 35) * 0.025), rotationChance: 1, concurrent: 2 }
+      : { speed: Math.min(220, 150 + (elapsed - 35) * 1.4), spawnInterval: Math.max(1.9, 2.7 - (elapsed - 35) * 0.025), rotationChance: 0.65, concurrent: 1 };
   }
 
-  function fitRotationFor(elapsed){
-    const difficulty = difficultyFor(elapsed);
+  function fitRotationFor(elapsed, mode = state?.mode || selectedMode){
+    const difficulty = difficultyFor(elapsed, mode);
     if (Math.random() >= difficulty.rotationChance) return 0;
     return [90, 180, 270][Math.floor(Math.random() * 3)];
   }
 
-  function shapeFor(type){
-    if (['can', 'battery', 'phone', 'cup', 'plastic-bottle', 'ceramic-mug'].includes(type)) return 'capsule';
-    if (['box', 'paper', 'pizza', 'wrapper', 'foil-tray', 'toy-car'].includes(type)) return 'notch';
-    if (['banana', 'cable', 'bandage', 'eggshell', 'lettuce', 'orange-peel', 'earbuds'].includes(type)) return 'diamond';
-    return 'square';
+  function isFitted(item){
+    return item.rotation % 360 === item.fitRotation;
   }
 
-  function updateFitGuide(item){
-    if (!item || item.fitRotation === 0) { fitGuide.classList.add('hidden'); return; }
-    const arrows = { 90: '→', 180: '↓', 270: '←' };
-    const fitted = item.rotation % 360 === item.fitRotation;
-    if (fitted) {
-      fitGuide.textContent = 'FIT READY ✓ — drop it!';
-    } else {
-      const taps = ((item.fitRotation - (item.rotation % 360) + 360) % 360) / 90;
-      fitGuide.textContent = 'TAP ⟳ ' + taps + 'x ' + arrows[item.fitRotation] + ' TO FIT';
-    }
-    fitGuide.classList.toggle('ready', fitted);
-    fitGuide.classList.remove('hidden');
+  function itemArtwork(type, rotation = 0){
+    return '<div class="piece" style="transform:rotate(' + rotation + 'deg)">' +
+      '<img class="item-art" src="assets/items/' + type + '.png" alt="" draggable="false"></div>';
   }
 
-  function updateRotateButton(item, fitted){
-    const btnRotate = document.getElementById('btnRotate');
-    if (!btnRotate) return;
+  function updateStation(){
+    const item = state.activeItem;
     if (!item) {
-      btnRotate.classList.remove('btn-rotate-needed', 'btn-rotate-fitted');
-      btnRotate.textContent = '⟳';
+      fitStatus.textContent = '';
+      rotateButton.disabled = true;
+      dropButton.disabled = true;
       return;
     }
-    const needsRotation = item.fitRotation !== 0 && !fitted;
-    btnRotate.classList.toggle('btn-rotate-needed', needsRotation);
-    btnRotate.classList.toggle('btn-rotate-fitted', item.fitRotation !== 0 && fitted);
-    if (needsRotation) {
-      const taps = ((item.fitRotation - (item.rotation % 360) + 360) % 360) / 90;
-      btnRotate.textContent = '⟳ ' + taps + 'x';
-    } else if (item.fitRotation !== 0 && fitted) {
-      btnRotate.textContent = '✓ FIT';
-    } else {
-      btnRotate.textContent = '⟳';
+    const fitted = isFitted(item);
+    const turns = ((item.fitRotation - item.rotation % 360 + 360) % 360) / 90;
+    const edges = ['top', 'right', 'bottom', 'left'];
+    currentPreview.firstElementChild.style.transform = 'rotate(' + item.rotation + 'deg)';
+    currentPreview.parentElement.setAttribute('aria-label', 'Now, yellow tab at the ' + edges[item.rotation % 360 / 90]);
+    targetPreview.parentElement.setAttribute('aria-label', 'Match this, yellow tab at the ' + edges[item.fitRotation / 90]);
+    fitStatus.dataset.ready = String(fitted && !item.dropping);
+    fitStatus.textContent = item.dropping ? 'Dropping…' : fitted ? 'Ready to drop' :
+      state.mode === 'kids' ? 'Turn ' + turns + (turns === 1 ? ' time' : ' times') + ' to match' : 'Line up the yellow tabs';
+    rotateButton.disabled = fitted || item.dropping;
+    dropButton.disabled = !fitted || item.dropping;
+  }
+
+  function updateLane(){
+    const item = state.activeItem;
+    laneGuide.classList.toggle('hidden', !item);
+    if (item) laneGuide.style.left = (item.lane * 100 / LANES.length) + '%';
+    bins.forEach((bin, index) => {
+      const selected = item?.lane === index;
+      bin.classList.toggle('selected', selected);
+      bin.classList.toggle('hint-good', selected && state.mode === 'kids' && bin.dataset.bin === item.def.bin);
+    });
+  }
+
+  function selectActive(item){
+    state.activeItem = item;
+    state.items.forEach(piece => {
+      piece.el.classList.toggle('active', piece === item);
+      piece.el.classList.toggle('waiting', piece !== item);
+    });
+    missionName.textContent = item?.def.label || 'Next piece…';
+    currentPreview.innerHTML = item ? itemArtwork(item.def.type, item.rotation) : '';
+    targetPreview.innerHTML = item ? itemArtwork(item.def.type, item.fitRotation) : '';
+    if (!item) {
+      currentPreview.parentElement.removeAttribute('aria-label');
+      targetPreview.parentElement.removeAttribute('aria-label');
     }
+    updateStation();
+    updateLane();
+    btnSwitch.disabled = state.items.length < 2;
   }
 
-  function updateMissionBanner(item, fitted){
-    const missionName = document.getElementById('missionName');
-    if (!missionName || !item) return;
-    let tag = '';
-    if (item.fitRotation !== 0) {
-      tag = fitted
-        ? '<span class="mission-rot-tag fit-rot">✓ FIT READY</span>'
-        : '<span class="mission-rot-tag needs-rot">⟳ ROTATE TO FIT</span>';
-    } else {
-      tag = '<span class="mission-rot-tag ok-rot">✓ READY</span>';
-    }
-    missionName.innerHTML = item.def.label + ' ' + tag;
-  }
-
-  function setFitState(item){
-    const fitted = item.rotation % 360 === item.fitRotation;
-    const needsRotation = item.fitRotation !== 0 && !fitted;
-    item.el.classList.toggle('fitted', fitted && item.fitRotation !== 0);
-    item.el.classList.toggle('needs-rotation', needsRotation);
-    item.el.classList.toggle('no-rot', item.fitRotation === 0);
-    updateSpinBadge(item, fitted);
-    if (state.activeItem === item) {
-      updateFitGuide(item);
-      updateRotateButton(item, fitted);
-      updateMissionBanner(item, fitted);
-    }
-  }
-
-  function updateSpinBadge(item, fitted){
-    let badge = item.el.querySelector('.spin-badge');
-    if (item.fitRotation === 0) { if (badge) badge.remove(); return; }
-    const taps = ((item.fitRotation - (item.rotation % 360) + 360) % 360) / 90;
-    if (!badge) {
-      badge = document.createElement('div');
-      badge.className = 'spin-badge';
-      badge.setAttribute('aria-hidden', 'true');
-      item.el.appendChild(badge);
-    }
-    badge.textContent = fitted ? '✓ FIT' : '⟳ ' + taps + 'x TO FIT';
-    badge.classList.toggle('done', !!fitted);
-  }
-
-  // Confirmation glow: only lights the bin the piece is actually over,
-  // so players get feedback without the answer being given away.
-  function updateBinHints(item){
-    bins.forEach(b => b.classList.remove('hint-good', 'hint-wrong', 'hint-rotate'));
-    if (!item || !state.running) return;
-    const bin = bins.find(b => b.dataset.bin === LANES[item.lane]);
-    if (!bin) return;
-    const matchesBin = LANES[item.lane] === item.def.bin;
-    const fitted = item.rotation % 360 === item.fitRotation;
-    if (matchesBin && fitted) bin.classList.add('hint-good');
-    else if (matchesBin && !fitted) bin.classList.add('hint-rotate');
-    else if (!matchesBin) bin.classList.add('hint-wrong');
-  }
-
-  function updateLandingPreview(item){
-    if (!item || !state.running) {
-      laneGuide.style.opacity = '0';
-      dropGhost.style.opacity = '0';
-      bins.forEach(bin => bin.classList.remove('selected'));
-      return;
-    }
-    const laneW = fieldWidth() / 4;
-    laneGuide.style.opacity = '1';
-    laneGuide.style.left = (laneW * item.lane) + 'px';
-    laneGuide.style.width = laneW + 'px';
-    laneGuide.style.setProperty('--lane-color', getComputedStyle(bins[item.lane]).backgroundColor);
-    bins.forEach((bin, index) => bin.classList.toggle('selected', index === item.lane));
-    const fitted = item.rotation % 360 === item.fitRotation;
-    const matchesBin = LANES[item.lane] === item.def.bin;
-    dropGhost.style.opacity = '1';
-    dropGhost.style.left = laneCenterX(item.lane) + 'px';
-    dropGhost.classList.toggle('ready', matchesBin && fitted);
-  }
-
-  function itemArtwork(type){
-    return '<img class="item-art" src="assets/items/' + type + '.png" alt="" draggable="false">';
-
-    // Legacy vector definitions remain as a no-network fallback source while the generated set is evaluated.
-    const s = (body) => '<svg class="item-art" viewBox="0 0 64 64" aria-hidden="true">' + body + '</svg>';
-    const o = 'class="art-outline"';
-    const shapes = {
-      banana: '<path d="M18 15c4 20 16 29 31 22-4 10-17 15-28 8C13 40 11 28 12 17Z" fill="#ffd65b"/><path '+o+' d="M18 15c4 20 16 29 31 22-4 10-17 15-28 8C13 40 11 28 12 17Zm-5 1 7-2m27 23 5 1"/>',
-      apple: '<path d="M32 20c-14-10-24 4-20 20 3 14 16 17 20 9 4 8 17 5 20-9 4-16-6-30-20-20Z" fill="#ef5d4f"/><path d="M32 20c0-7 3-10 8-12M35 13c5-5 11-3 13 1" '+o+'/><path d="M32 20c-14-10-24 4-20 20 3 14 16 17 20 9 4 8 17 5 20-9 4-16-6-30-20-20Z" '+o+'/>',
-      eggshell: '<path d="M17 45h30L42 24l-6 7-7-12-5 13-7-5Z" fill="#fff6d9"/><path '+o+' d="M17 45h30L42 24l-6 7-7-12-5 13-7-5Z"/>',
-      coffee: '<path d="M18 25h29v20H18z" fill="#f7e6c2"/><path d="M47 30h6c5 0 5 11 0 11h-6" fill="none" '+o+'/><path d="M18 25h29v20H18z" '+o+'/><path d="M22 21c-3-4 3-7 0-11m10 11c-3-4 3-7 0-11m10 11c-3-4 3-7 0-11" '+o+'/>',
-      can: '<path d="M19 17h27l-3 33H22Z" fill="#9cbed2"/><ellipse cx="32.5" cy="17" rx="13.5" ry="4" fill="#d9f0f7"/><path '+o+' d="M19 17h27l-3 33H22Z"/><ellipse cx="32.5" cy="17" rx="13.5" ry="4" fill="none" stroke="#18314a" stroke-width="3"/><path d="M25 28h15m-14 8h13" '+o+'/>',
-      box: '<path d="m15 24 17-9 17 9v21L32 54 15 45Z" fill="#d99d55"/><path d="m15 24 17 10 17-10M32 34v20" '+o+'/><path d="M27 18h10l5 6-10 5-10-5Z" fill="#f0bb70" '+o+'/>',
-      bottle: '<path d="M27 10h10v11l8 9v19c0 4-4 6-13 6s-13-2-13-6V30l8-9Z" fill="#70c8b6"/><path '+o+' d="M27 10h10v11l8 9v19c0 4-4 6-13 6s-13-2-13-6V30l8-9Z"/><path d="M25 38h14" '+o+'/>',
-      paper: '<path d="M16 12h28v40H16z" fill="#fffdf5"/><path d="M22 23h16m-16 8h16m-16 8h11" '+o+'/><path d="M16 12h28v40H16z" '+o+'/>',
-      battery: '<rect x="14" y="22" width="16" height="27" rx="3" fill="#f3c344"/><rect x="34" y="17" width="16" height="32" rx="3" fill="#e95a4c"/><path d="M19 19v3m20-5v-3m-1 14v11m-5-5h9" '+o+'/><rect x="14" y="22" width="16" height="27" rx="3" '+o+'/><rect x="34" y="17" width="16" height="32" rx="3" '+o+'/>',
-      phone: '<rect x="19" y="10" width="26" height="44" rx="5" fill="#6aaad0"/><rect x="23" y="16" width="18" height="27" rx="2" fill="#c9edf2"/><path d="M29 49h6" '+o+'/><rect x="19" y="10" width="26" height="44" rx="5" '+o+'/>',
-      cable: '<path d="M18 21v-7h11v7m-5 0v20c0 7 16 8 16-2V28m-5 0h10v-9H35Z" fill="none" '+o+'/><path d="M37 49c7 0 12-4 12-10" fill="none" stroke="#e4792f" stroke-width="5" stroke-linecap="round"/>',
-      bulb: '<path d="M32 10c-10 0-17 8-17 18 0 7 4 11 9 15v7h16v-7c5-4 9-8 9-15 0-10-7-18-17-18Z" fill="#ffd75a"/><path '+o+' d="M32 10c-10 0-17 8-17 18 0 7 4 11 9 15v7h16v-7c5-4 9-8 9-15 0-10-7-18-17-18Z"/><path d="M25 55h14m-12-5h10" '+o+'/>',
-      pizza: '<path d="M13 18h38L36 50H13Z" fill="#d9954d"/><path d="M13 18h38" stroke="#d84a39" stroke-width="8" stroke-linecap="round"/><circle cx="26" cy="30" r="3" fill="#e9553f"/><circle cx="37" cy="38" r="3" fill="#e9553f"/><path '+o+' d="M13 18h38L36 50H13Z"/>',
-      cup: '<path d="M18 15h28l-4 37H22Z" fill="#f2f4ef"/><path d="M18 15h28M23 25h18" '+o+'/><path d="M29 15v-5h6v5" '+o+'/><path d="M18 15h28l-4 37H22Z" '+o+'/>',
-      wrapper: '<path d="m15 25-5-7 12 2 5-4 10 4 5-2 12 7-9 6 2 9-12-1-7 5-10-4-10 2 3-10Z" fill="#d872a8"/><path '+o+' d="m15 25-5-7 12 2 5-4 10 4 5-2 12 7-9 6 2 9-12-1-7 5-10-4-10 2 3-10Z"/><path d="M24 27h16" '+o+'/>',
-      bandage: '<path d="m14 28 14-14c3-3 8-3 11 0l11 11c3 3 3 8 0 11L36 50c-3 3-8 3-11 0L14 39c-3-3-3-8 0-11Z" fill="#e8c9a9"/><rect x="24" y="24" width="16" height="16" rx="4" fill="#fff4dd"/><path '+o+' d="m14 28 14-14c3-3 8-3 11 0l11 11c3 3 3 8 0 11L36 50c-3 3-8 3-11 0L14 39c-3-3-3-8 0-11Z"/><path d="M30 32h4m-2-2v4" '+o+'/>',
-    };
-    return s(shapes[type]);
-  }
-
-  function spawnItem(){
-    const t = state.elapsed;
-    const difficulty = difficultyFor(t);
-    let pool = ITEMS;
-    // weight tricky items more as time goes on
-    if (t > 30) {
-      pool = ITEMS.concat(ITEMS.filter(i => i.tricky), ITEMS.filter(i => i.tricky));
-    }
-    const def = pool[Math.floor(Math.random()*pool.length)];
-    const lane = Math.floor(Math.random()*4);
-    const el = document.createElement('div');
-    el.className = 'item active';
-    el.classList.add('shape-' + shapeFor(def.type));
-    el.innerHTML = '<div class="orient-tick" aria-hidden="true"></div>' + itemArtwork(def.type);
-    document.getElementById('missionName').textContent = def.label;
-    field.appendChild(el);
-
-    // deactivate previous active item visually
-    if (state.activeItem) state.activeItem.el.classList.remove('active');
-
-    const fitRotation = fitRotationFor(t);
-    const rotation = fitRotation === 0 ? 0 : [0, 90, 180, 270][Math.floor(Math.random() * 4)];
-
-    const itemObj = {
-      el, def, lane,
-      y: -ITEM_SIZE,
-      speed: difficulty.speed,
-      rotation,
-      fitRotation,
-      landed: false,
-      dropping: false,
-      labelEl: el.querySelector('.item-label'),
-    };
-    state.items.push(itemObj);
-    state.activeItem = itemObj;
-    setFitState(itemObj);
-    positionItem(itemObj);
-  }
-
-  function updateFitGhost(item){
-    if (!item || !state.running || item.fitRotation === 0 || item.rotation % 360 === item.fitRotation) {
-      fitGhost.style.opacity = '0';
-      return;
-    }
-    fitGhost.className = 'shape-' + shapeFor(item.def.type);
-    fitGhost.style.opacity = '1';
-    fitGhost.style.left = (laneCenterX(item.lane) - ITEM_SIZE / 2) + 'px';
-    fitGhost.style.top = item.y + 'px';
-    fitGhost.style.transform = 'rotate(' + item.fitRotation + 'deg)';
-  }
-
-  function positionItem(item){
-    const x = laneCenterX(item.lane) - ITEM_SIZE / 2;
-    item.el.style.left = x + 'px';
-    item.el.style.top = item.y + 'px';
-    item.el.style.transform = 'rotate(' + item.rotation + 'deg)';
-    // Keep the name readable while the shape itself turns.
-    if (item.labelEl) item.labelEl.style.transform = 'rotate(' + (-item.rotation) + 'deg)';
-    if (state.activeItem === item) {
-      updateLandingPreview(item);
-      updateBinHints(item);
-      updateFitGhost(item);
-    }
-  }
-
-  function moveActive(dir){
-    if (!state.activeItem || !state.running || state.paused) return;
-    const it = state.activeItem;
-    it.lane = Math.max(0, Math.min(3, it.lane + dir));
-    positionItem(it);
-    showCoachFor(it);
+  function switchActive(){
+    if (state.paused || !state.running || state.items.length < 2) return;
+    selectActive(state.items.find(item => item !== state.activeItem));
     sfx('move');
   }
 
-  function rotateActive(){
-    if (!state.activeItem || !state.running || state.paused) return;
-    const wasFitted = state.activeItem.rotation % 360 === state.activeItem.fitRotation;
-    state.activeItem.rotation = (state.activeItem.rotation + 90) % 360;
-    setFitState(state.activeItem);
-    positionItem(state.activeItem);
-    showCoachFor(state.activeItem);
-    const nowFitted = state.activeItem.rotation % 360 === state.activeItem.fitRotation;
-    sfx(nowFitted && !wasFitted ? 'fitted' : 'rotate');
-    if (nowFitted && !wasFitted) buzz(15);
+  function spawnItem(){
+    const elapsed = state.elapsed;
+    const difficulty = difficultyFor(elapsed);
+    const tricky = ITEMS.filter(item => item.tricky);
+    const advanced = elapsed > (state.mode === 'rush' ? 12 : 40);
+    const pool = advanced ? ITEMS.concat(tricky, tricky, tricky) : ITEMS;
+    const def = pool[Math.floor(Math.random() * pool.length)];
+    const lane = Math.floor(Math.random() * LANES.length);
+    const fitRotation = fitRotationFor(elapsed);
+    const rotation = fitRotation === 0 ? 0 : (fitRotation + 90 * (1 + Math.floor(Math.random() * 3))) % 360;
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = itemArtwork(def.type, rotation);
+    field.appendChild(el);
+    const item = { el, def, lane, y: 0, baseSpeed: difficulty.speed, rotation, fitRotation, dropping: false };
+    item.size = itemSize(item);
+    state.items.push(item);
+    if (!state.activeItem) selectActive(item);
+    else {
+      item.el.classList.add('waiting');
+      btnSwitch.disabled = false;
+    }
+    positionItem(item);
   }
 
-  function dropActive(){
-    if (!state.activeItem || state.activeItem.dropping || !state.running || state.paused) return;
+  function positionItem(item){
+    const x = laneCenterX(item.lane) - item.size / 2;
+    item.el.style.transform = 'translate(' + x + 'px,' + item.y + 'px)';
+  }
+
+  function canControl(){
+    return state.running && !state.paused && state.activeItem && !state.activeItem.dropping;
+  }
+
+  function steerTo(lane){
+    const item = state.activeItem;
+    if (item.lane === lane) return;
+    item.lane = lane;
+    positionItem(item);
+    updateLane();
+    sfx('move');
+  }
+
+  function moveActive(dir){
+    if (canControl()) steerTo(Math.max(0, Math.min(LANES.length - 1, state.activeItem.lane + dir)));
+  }
+
+  function rotateActive(){
+    if (!canControl() || isFitted(state.activeItem)) return;
+    const item = state.activeItem;
+    item.rotation += 90;
+    item.el.firstElementChild.style.transform = 'rotate(' + item.rotation + 'deg)';
+    updateStation();
+    sfx(isFitted(item) ? 'fitted' : 'rotate');
+    if (isFitted(item)) buzz(15);
+  }
+
+  function dropActive(lane = state.activeItem?.lane){
+    if (!canControl()) return;
+    steerTo(lane);
+    if (!isFitted(state.activeItem)) {
+      rotateButton.focus();
+      return;
+    }
     state.activeItem.dropping = true;
-    state.activeItem.speed *= 3.2;
+    state.activeItem.dropStart = state.activeItem.y;
+    updateStation();
     sfx('drop');
   }
 
-  // Contextual coach hints: only during the easy opening so veterans are not nagged.
-  function showCoachFor(item){
-    if (!state.running || state.elapsed > 22 || state.sortedCount > 5) {
-      coachHint.classList.add('hidden');
-      return;
-    }
-    const binName = item.def.bin.toUpperCase();
-    const laneName = LANES[item.lane].toUpperCase();
-    let msg;
-    if (item.fitRotation !== 0 && item.rotation % 360 !== item.fitRotation) {
-      msg = 'TAP <span class="coach-key">⟳</span> until it glows GREEN, then drop!';
-    } else if (LANES[item.lane] !== item.def.bin) {
-      msg = '<span class="coach-key">' + item.def.label.toUpperCase() + '</span> goes in <span class="coach-key">' + binName + '</span> — move to ' + binName + ' (now ' + laneName + ')';
-    } else {
-      msg = 'Perfect! TAP <span class="coach-key">' + binName + '</span> or <span class="coach-key">DROP ⬇</span>!';
-    }
-    coachHint.innerHTML = msg;
-    coachHint.classList.remove('hidden');
-  }
+  function landItem(item){
+    const matchesBin = LANES[item.lane] === item.def.bin;
+    const correct = matchesBin && isFitted(item);
+    const bin = bins[item.lane];
+    const flash = correct ? 'flash-good' : 'flash-bad';
+    bin.classList.add(flash);
+    setTimeout(() => bin.classList.remove(flash), 240);
 
-  function flashBin(binName, good){
-    const bin = bins.find(b => b.dataset.bin === binName);
-    if (!bin) return;
-    bin.classList.add(good ? 'flash-good' : 'flash-bad');
-    setTimeout(()=> bin.classList.remove(good ? 'flash-good' : 'flash-bad'), 220);
-  }
-
-  function floatScoreText(x, y, text, color){
-    const el = document.createElement('div');
-    el.className = 'float-score';
-    el.textContent = text;
-    el.style.left = x + 'px';
-    el.style.top = y + 'px';
-    el.style.color = color;
-    field.appendChild(el);
-    setTimeout(()=> el.remove(), 720);
-  }
-
-  function landItem(item, correct, missText = 'MISS'){
-    item.landed = true;
-    if (state.activeItem === item) {
-      state.activeItem = null;
-      updateFitGuide(null);
-      updateRotateButton(null, false);
-      updateLandingPreview(null);
-      updateBinHints(null);
-      updateFitGhost(null);
-    }
-    flashBin(LANES[item.lane], correct);
-    state.sortedCount++;
+    let message;
     if (correct) {
-      if (state.misses > 0) { state.misses--; updateCreek(); }
+      state.misses = Math.max(0, state.misses - 1);
       state.combo++;
-      const mult = state.combo >= 8 ? 2 : (state.combo >= 3 ? 1.5 : 1);
-      const pts = Math.round(10 * mult);
-      state.score += pts;
-      floatScoreText(laneCenterX(item.lane)-10, fieldHeight()-40, '+'+pts, '#3FAE5C');
-      comboBadge.textContent = 'Combo x' + mult.toFixed(mult===1?0:1);
-      comboBadge.style.opacity = state.combo >= 3 ? '1' : '0';
+      state.correctCount++;
+      state.bestCombo = Math.max(state.bestCombo, state.combo);
+      const multiplier = state.combo >= 8 ? 2 : state.combo >= 3 ? 1.5 : 1;
+      const quickBonus = (item.dropStart ?? item.y) < fieldHeight() * .55 ? 5 : 0;
+      const points = Math.round((10 + quickBonus) * multiplier * MODES[state.mode].scoreMultiplier);
+      state.score += points;
+      message = '+' + points;
       sfx('good');
       buzz(20);
-      const creek = document.getElementById('creek');
-      creek.classList.remove('sparkle'); void creek.offsetWidth; creek.classList.add('sparkle');
-      const colors = ['#ffdc66','#fff','#52c66b','#53c9e2'];
-      for (let i=0;i<10;i++) {
-        const p=document.createElement('i'); p.className='success-spark';
-        p.style.left=(laneCenterX(item.lane)+(Math.random()*36-18))+'px';
-        p.style.top=(fieldHeight()-18)+'px'; p.style.setProperty('--dx',(Math.random()*90-45)+'px');
-        p.style.setProperty('--spark',colors[i%colors.length]); field.appendChild(p); setTimeout(()=>p.remove(),700);
-      }
     } else {
       state.combo = 0;
-      comboBadge.style.opacity = '0';
       state.misses++;
-      floatScoreText(laneCenterX(item.lane)-16, fieldHeight()-40, missText, '#D64545');
-      updateCreek();
+      message = matchesBin ? 'Needs a turn' : 'Wrong bin';
       sfx('bad');
       buzz([60, 60, 60]);
-      if (!REDUCED_MOTION) {
-        app.classList.remove('shake');
-        void app.offsetWidth;
-        app.classList.add('shake');
-        setTimeout(()=> app.classList.remove('shake'), 350);
-      }
     }
-    updateHud();
-    item.el.remove();
-    state.items = state.items.filter(i => i !== item);
-    if (state.misses >= MAX_MISSES) {
-      endGame(false);
-    }
-  }
+    field.style.setProperty('--pollution', state.misses / state.maxMisses);
+    const note = document.createElement('div');
+    note.className = 'float-score';
+    note.textContent = message;
+    note.style.left = 'clamp(54px, ' + ((item.lane + .5) * 100 / LANES.length) + '%, calc(100% - 54px))';
+    note.style.bottom = '8px';
+    field.appendChild(note);
+    setTimeout(() => note.remove(), 720);
 
-  function updateCreek(){
-    const pct = Math.min(100, (state.misses / MAX_MISSES) * 100);
-    muck.style.height = pct + '%';
-    const t = Math.min(1, state.misses / MAX_MISSES);
-    const r = Math.round(58 + (107-58)*t);
-    const g = Math.round(166 + (86-166)*t);
-    const b = Math.round(185 + (54-185)*t);
-    document.getElementById('creek').style.background = 'rgb('+r+','+g+','+b+')';
-    // The fish only swims while the water is clean enough.
-    if (creekFish) creekFish.classList.toggle('hidden', state.misses > 1);
-    if (creekFish) creekFish.style.opacity = Math.max(.15, 1 - state.misses / MAX_MISSES);
+    item.el.remove();
+    state.items = state.items.filter(piece => piece !== item);
+    selectActive(state.activeItem !== item ? state.activeItem : state.items[0] || null);
+    updateHud();
+    if (state.misses >= state.maxMisses) endGame(false);
   }
 
   function updateHud(){
-    scoreVal.textContent = state.score;
-    timeVal.textContent = Math.max(0, Math.ceil(state.timeLeft));
-    missVal.textContent = state.misses + '/' + MAX_MISSES;
-    if (timeBar) {
-      const pct = Math.max(0, Math.min(100, (state.timeLeft / GAME_LENGTH) * 100));
-      timeBar.style.width = pct + '%';
-      timeBar.classList.toggle('low', state.timeLeft < 15);
-    }
+    const updates = [
+      [timeVal, Math.max(0, Math.ceil(state.timeLeft)) + 's'],
+      [scoreVal, String(state.score)],
+      [missVal, state.misses + '/' + state.maxMisses],
+    ];
+    updates.forEach(([element, value]) => {
+      if (element.textContent !== value) element.textContent = value;
+    });
   }
 
   function setPaused(paused){
-    if (!state || !state.running) return;
+    if (!state.running || state.paused === paused) return;
     state.paused = paused;
     pauseOverlay.classList.toggle('hidden', !paused);
-    if (!paused) { state.lastFrame = null; requestAnimationFrame(loop); }
-  }
-
-  function spawnConfetti(){
-    if (REDUCED_MOTION) return;
-    const colors = ['#ec5a3b', '#ffca48', '#52c66b', '#157cc0', '#d872a8', '#fffdf5'];
-    for (let i = 0; i < 42; i++) {
-      const bit = document.createElement('div');
-      bit.className = 'confetti-bit';
-      bit.style.left = (4 + Math.random() * 92) + '%';
-      bit.style.background = colors[i % colors.length];
-      bit.style.animationDelay = (Math.random() * 0.5) + 's';
-      bit.style.transform = 'rotate(' + Math.floor(Math.random() * 360) + 'deg)';
-      endScreen.appendChild(bit);
-      setTimeout(()=> bit.remove(), 2600);
+    gameScreen.inert = paused;
+    if (paused) {
+      drag = null;
+      cancelAnimationFrame(state.frameId);
+      byId('resumeBtn').focus();
+    } else {
+      state.lastFrame = null;
+      state.frameId = requestAnimationFrame(loop);
+      gameScreen.focus({ preventScroll: true });
     }
   }
 
   function loop(ts){
     if (!state.running || state.paused) return;
-    if (state.lastFrame == null) state.lastFrame = ts;
-    const dt = Math.min(0.05, (ts - state.lastFrame)/1000);
+    const dt = state.lastFrame === null ? 0 : Math.min(.05, (ts - state.lastFrame) / 1000);
     state.lastFrame = ts;
     state.elapsed += dt;
     state.timeLeft -= dt;
     updateHud();
-
     if (state.timeLeft <= 0) {
       endGame(true);
       return;
     }
 
-    // dynamic spawn interval: gets faster over time.
-    // Only one controllable piece falls at a time so the player is never
-    // forced into an unavoidable miss on an older item.
-    const targetInterval = difficultyFor(state.elapsed).spawnInterval;
-    if (!state.activeItem && state.elapsed - state.lastSpawn > targetInterval) {
+    const difficulty = difficultyFor(state.elapsed);
+    if (state.items.length < difficulty.concurrent && state.elapsed - state.lastSpawn >= difficulty.spawnInterval) {
       spawnItem();
       state.lastSpawn = state.elapsed;
-      showCoachFor(state.activeItem);
     }
-
-    const binTop = field.clientHeight - 6;
-    state.items.slice().forEach(item => {
-      if (item.landed) return;
-      let step = item.speed * dt;
-      // Gentle landing assist: slow down right above the bins for extra control time.
-      if (!item.dropping && item.y + ITEM_SIZE >= binTop - LANDING_SLOW_ZONE) {
-        step *= LANDING_SLOW_FACTOR;
-      }
-      item.y += step;
-      positionItem(item);
-      if (item.y + ITEM_SIZE >= binTop) {
-        const matchesBin = LANES[item.lane] === item.def.bin;
-        const isFitted = item.rotation % 360 === item.fitRotation;
-        const correct = matchesBin && isFitted;
-        landItem(item, correct, matchesBin ? 'ROTATE!' : 'MISS');
-      }
-    });
-
-    requestAnimationFrame(loop);
+    const height = fieldHeight();
+    const speedScale = fallScale();
+    const mode = MODES[state.mode];
+    for (const item of state.items) {
+      const bottom = height - item.size;
+      const slow = item.y >= bottom - Math.min(mode.slowZone, height * .29);
+      const speed = item.dropping ? Math.max(height * 4, 750) : item.baseSpeed * speedScale * (slow ? mode.slowFactor : 1);
+      item.y += speed * dt;
+      if (item.y >= bottom) landItem(item);
+      else positionItem(item);
+      if (!state.running) return;
+    }
+    state.frameId = requestAnimationFrame(loop);
   }
 
-  function startGame(){
-    resetState();
-    syncMuteBtn();
-    field.innerHTML = SCENE_HTML;
-    // innerHTML reset replaces the guide nodes, so re-grab them.
-    laneGuide = document.getElementById('laneGuide');
-    dropGhost = document.getElementById('dropGhost');
-    fitGhost = document.getElementById('fitGhost');
-    updateFitGhost(null);
-    updateRotateButton(null, false);
-    muck.style.height = '0%';
-    document.getElementById('creek').style.background = 'var(--creek-clean)';
-    if (creekFish) creekFish.classList.remove('hidden');
-    comboBadge.style.opacity = '0';
-    fitGuide.classList.add('hidden');
-    fitGuide.classList.remove('ready');
-    coachHint.classList.add('hidden');
-    tutorialOverlay.classList.add('hidden');
+  function stopGame(){
+    cancelAnimationFrame(state.frameId);
+    state.running = false;
+    state.paused = false;
+    drag = null;
+    gameScreen.inert = false;
     pauseOverlay.classList.add('hidden');
-    updateHud();
+    gameScreen.classList.add('hidden');
+  }
+
+  function startGame(mode = selectedMode){
+    stopGame();
+    resetState(mode);
+    syncMuteBtn();
+    field.querySelectorAll('.item, .float-score').forEach(node => node.remove());
+    bins.forEach(bin => bin.classList.remove('flash-good', 'flash-bad'));
+    field.style.setProperty('--pollution', '0');
     startScreen.classList.add('hidden');
+    startScreen.inert = false;
+    tutorialOverlay.classList.add('hidden');
     endScreen.classList.add('hidden');
     gameScreen.classList.remove('hidden');
     state.running = true;
-    state.paused = false;
-    // First piece spawns right away so new players see what to do instantly.
-    state.lastSpawn = -999;
-    requestAnimationFrame(loop);
+    spawnItem();
+    updateHud();
+    gameScreen.focus({ preventScroll: true });
+    state.frameId = requestAnimationFrame(loop);
   }
 
   function endGame(won){
-    state.running = false;
-    state.paused = false;
-    pauseOverlay.classList.add('hidden');
-    coachHint.classList.add('hidden');
-    updateLandingPreview(null);
-    updateBinHints(null);
-    updateFitGhost(null);
-    updateRotateButton(null, false);
-    gameScreen.classList.add('hidden');
-    document.getElementById('endTitle').textContent = won ? 'CREEK SAVED!' : 'CREEK POLLUTED';
-    document.getElementById('endSubtitle').textContent = won
-      ? 'Nice sorting. The water stayed clean.'
-      : 'Too much trash got through. Give it another shot.';
-    document.getElementById('finalScore').textContent = state.score;
-    const prevBest = loadBest();
-    const isBest = state.score > prevBest;
-    if (isBest) saveBest(state.score);
+    stopGame();
+    const best = loadBest(state.mode);
+    const record = state.score > best;
+    if (record) saveBest(state.score, state.mode);
     refreshBestLine();
-    if (isBest) document.getElementById('bestStats').textContent = 'NEW BEST ' + state.score + '!';
-    document.getElementById('endSubtitle').textContent += isBest ? ' New best score!' : '';
+    byId('endTitle').textContent = won ? 'Creek saved!' : 'Creek polluted';
+    byId('endSubtitle').textContent = won ? 'You kept the creek clean until time ran out.' : 'Six spills reached the creek.';
+    byId('finalScore').textContent = state.score;
+    byId('runStats').textContent = state.correctCount + ' sorted · ' + state.bestCombo + ' best streak';
+    byId('bestStats').textContent = (record ? 'New best ' : 'Best ') + Math.max(best, state.score);
     endScreen.classList.remove('hidden');
+    byId('retryBtn').focus();
     sfx(won ? 'win' : 'lose');
-    buzz(won ? [30, 50, 30, 50, 60] : [120]);
-    if (won) spawnConfetti();
+  }
+
+  function showMenu(){
+    stopGame();
+    endScreen.classList.add('hidden');
+    startScreen.classList.remove('hidden');
+    byId(state.mode === 'kids' ? 'startBtn' : 'rushStartBtn').focus();
   }
 
   function syncMuteBtn(){
-    const btn = document.getElementById('btnMute');
-    if (btn) btn.textContent = state.muted ? '✕' : '♪';
+    byId('btnMute').textContent = state.muted ? 'Muted' : 'Sound';
+    byId('btnMute').setAttribute('aria-pressed', String(state.muted));
   }
 
-  document.getElementById('startBtn').addEventListener('click', startGame);
-  document.getElementById('retryBtn').addEventListener('click', startGame);
-
-  // Hold-to-repeat: press-and-hold moves/rotates continuously (much easier on touch).
-  // Pointer handles mouse/touch/pen; the guarded click covers keyboard activation only.
-  function holdToRepeat(btn, fn){
-    let delayTimer = null;
-    let repeatTimer = null;
-    const stop = ()=>{
-      if (delayTimer) { clearTimeout(delayTimer); delayTimer = null; }
-      if (repeatTimer) { clearInterval(repeatTimer); repeatTimer = null; }
-    };
-    btn.addEventListener('pointerdown', ()=>{
-      fn();
-      stop();
-      delayTimer = setTimeout(()=>{ repeatTimer = setInterval(fn, 170); }, 380);
-    });
-    btn.addEventListener('click', (e)=>{ if (e.detail === 0) fn(); });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
-  }
-  holdToRepeat(document.getElementById('btnLeft'), ()=> moveActive(-1));
-  holdToRepeat(document.getElementById('btnRight'), ()=> moveActive(1));
-  holdToRepeat(document.getElementById('btnRotate'), rotateActive);
-  document.getElementById('btnDrop').addEventListener('click', dropActive);
-
-  document.getElementById('btnPause').addEventListener('click', ()=> setPaused(!state.paused));
-  document.getElementById('resumeBtn').addEventListener('click', ()=> setPaused(false));
-  document.getElementById('restartBtn').addEventListener('click', startGame);
-  document.getElementById('quitBtn').addEventListener('click', ()=>{
-    state.running = false;
-    state.paused = false;
-    pauseOverlay.classList.add('hidden');
-    gameScreen.classList.add('hidden');
-    endScreen.classList.add('hidden');
-    startScreen.classList.remove('hidden');
-    refreshBestLine();
-  });
-  document.getElementById('btnMute').addEventListener('click', ()=>{
+  function toggleMute(){
     state.muted = !state.muted;
     try { localStorage.setItem('sortRushMuted', state.muted ? '1' : '0'); } catch (_) {}
     syncMuteBtn();
-  });
-  // Auto-pause when the tab loses focus so players are not punished.
-  document.addEventListener('visibilitychange', ()=>{ if (document.hidden && state && state.running && !state.paused) setPaused(true); });
+  }
 
-  // ---------- Tutorial (3 quick steps, skippable) ----------
+  byId('startBtn').onclick = () => startGame('kids');
+  byId('rushStartBtn').onclick = () => startGame('rush');
+  byId('retryBtn').onclick = byId('restartBtn').onclick = () => startGame(state.mode);
+  byId('menuBtn').onclick = byId('quitBtn').onclick = showMenu;
+  byId('btnPause').onclick = () => setPaused(true);
+  byId('resumeBtn').onclick = () => setPaused(false);
+  byId('btnMute').onclick = toggleMute;
+  byId('btnLeft').onclick = () => moveActive(-1);
+  byId('btnRight').onclick = () => moveActive(1);
+  rotateButton.onclick = rotateActive;
+  dropButton.onclick = () => dropActive();
+  btnSwitch.onclick = switchActive;
+  bins.forEach((bin, lane) => bin.onclick = () => dropActive(lane));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) setPaused(true);
+  });
+
   const TUTORIAL_STEPS = [
-    { title: 'Move it', art: '◀ 📦 ▶', text: 'Trash falls from the sky. Move it with <span class="coach-key">◀</span> <span class="coach-key">▶</span>, the arrow keys, or by dragging it. You only ever control ONE piece!' },
-    { title: 'Rotate when needed', art: '⟳ ➔ ✅', text: 'When a piece has an amber <span class="coach-key">⟳ ROTATE</span> warning, tap <span class="coach-key">⟳</span> until it turns green with <span class="coach-key">✓ FIT</span>! Pieces marked <span class="coach-key">READY</span> need no rotation and can drop immediately.' },
-    { title: 'Sort it', art: '♻️ 🌱', text: 'Drop it in the matching bin: tap the bin, press <span class="coach-key">DROP ⬇</span> or SPACE. Right bin + right fit = points. 8 misses pollutes the creek!' },
+    { title: 'Steer the piece', art: itemArtwork('box'), text: 'Drag a falling piece left or right, or use the arrow buttons. In Rush Racer, tap another piece or use Switch piece to select it.' },
+    { title: 'Match the yellow tabs', art: itemArtwork('banana', 90) + '→' + itemArtwork('banana', 180), text: 'Compare Now with Match this. Each tap on Turn moves the piece one quarter-turn clockwise. When the tabs line up, the piece is ready to drop.' },
+    { title: 'Send it to a bin', art: itemArtwork('banana') + '→<img class="bin-mark" src="assets/bins/compost.png" alt="">', text: 'Tap the right bin to send the piece straight there. Drop sends it down its current lane. Six spills end the run, and a correct sort clears one spill.' },
   ];
-  let tutIndex = 0;
-  const tutStep = document.getElementById('tutorialStep');
-  const tutTitle = document.getElementById('tutorialTitle');
-  const tutArt = document.getElementById('tutorialArt');
-  const tutText = document.getElementById('tutorialText');
-  const tutDots = Array.from(document.querySelectorAll('#tutorialDots span'));
-  const tutNext = document.getElementById('tutNext');
-  const tutBack = document.getElementById('tutBack');
-
+  let tutorialIndex = 0;
   function renderTutorial(){
-    const s = TUTORIAL_STEPS[tutIndex];
-    tutStep.textContent = 'STEP ' + (tutIndex + 1) + ' OF ' + TUTORIAL_STEPS.length;
-    tutTitle.textContent = s.title;
-    tutArt.textContent = s.art;
-    tutText.innerHTML = s.text;
-    tutDots.forEach((d, i)=> d.classList.toggle('on', i === tutIndex));
-    tutBack.style.visibility = tutIndex === 0 ? 'hidden' : 'visible';
-    tutNext.textContent = tutIndex === TUTORIAL_STEPS.length - 1 ? "LET'S PLAY!" : 'NEXT';
+    const step = TUTORIAL_STEPS[tutorialIndex];
+    byId('tutorialStep').textContent = (tutorialIndex + 1) + ' of ' + TUTORIAL_STEPS.length;
+    byId('tutorialTitle').textContent = step.title;
+    byId('tutorialText').textContent = step.text;
+    byId('tutorialArt').innerHTML = step.art;
+    byId('tutBack').disabled = tutorialIndex === 0;
+    byId('tutNext').textContent = tutorialIndex === TUTORIAL_STEPS.length - 1 ? 'Done' : 'Next';
   }
-  function openTutorial(){ tutIndex = 0; renderTutorial(); tutorialOverlay.classList.remove('hidden'); }
-  tutNext.addEventListener('click', ()=>{
-    if (tutIndex === TUTORIAL_STEPS.length - 1) { tutorialOverlay.classList.add('hidden'); startGame(); }
-    else { tutIndex++; renderTutorial(); }
-  });
-  tutBack.addEventListener('click', ()=>{ if (tutIndex > 0) { tutIndex--; renderTutorial(); } });
-  tutorialOverlay.addEventListener('click', (e)=>{ if (e.target === tutorialOverlay) tutorialOverlay.classList.add('hidden'); });
-  document.getElementById('howBtn').addEventListener('click', openTutorial);
 
-  // ---------- Direct input: drag sideways to steer, flick down to drop,
-  // release over a bin to sort there, tap the piece to rotate ----------
-  let dragX = null;
-  let dragY = null;
-  let dragMoved = false;
-  field.addEventListener('pointerdown', (e)=>{
-    if (!state || !state.activeItem || state.paused) return;
-    dragX = e.clientX;
-    dragY = e.clientY;
-    dragMoved = false;
-    try { field.setPointerCapture(e.pointerId); } catch (_) {}
+  function closeTutorial(){
+    tutorialOverlay.classList.add('hidden');
+    startScreen.inert = false;
+    byId('howButton').focus();
+  }
+
+  byId('howButton').onclick = () => {
+    tutorialIndex = 0;
+    renderTutorial();
+    startScreen.inert = true;
+    tutorialOverlay.classList.remove('hidden');
+    byId('tutNext').focus();
+  };
+  byId('tutClose').onclick = closeTutorial;
+  byId('tutBack').onclick = () => { tutorialIndex--; renderTutorial(); };
+  byId('tutNext').onclick = () => {
+    if (tutorialIndex === TUTORIAL_STEPS.length - 1) closeTutorial();
+    else { tutorialIndex++; renderTutorial(); }
+  };
+
+  let drag = null;
+  function laneAt(clientX){
+    const rect = field.getBoundingClientRect();
+    return Math.max(0, Math.min(LANES.length - 1, Math.floor((clientX - rect.left) / rect.width * LANES.length)));
+  }
+  field.addEventListener('pointerdown', event => {
+    if (!state.running || state.paused || drag || event.button !== 0) return;
+    const piece = event.target.closest('.item');
+    const selected = state.items.find(item => item.el === piece);
+    const switched = selected && selected !== state.activeItem;
+    if (switched) selectActive(selected);
+    if (!canControl()) return;
+    drag = { pointer: event.pointerId, item: state.activeItem, x: event.clientX, moved: false, tappedPiece: Boolean(selected && !switched) };
+    field.setPointerCapture(event.pointerId);
   });
-  field.addEventListener('pointermove', (e)=>{
-    if (dragX == null || !state || !state.activeItem || state.paused) return;
-    // Direct steering: map pointer x to the lane under the finger.
-    try {
-      const rect = field.getBoundingClientRect();
-      const target = Math.max(0, Math.min(3, Math.floor((e.clientX - rect.left) / rect.width * 4)));
-      if (target !== state.activeItem.lane) {
-        state.activeItem.lane = target;
-        positionItem(state.activeItem);
-        showCoachFor(state.activeItem);
-        dragMoved = true;
+  field.addEventListener('pointermove', event => {
+    if (drag?.pointer !== event.pointerId || drag.item !== state.activeItem || !canControl()) return;
+    if (!drag.moved && Math.abs(event.clientX - drag.x) < 8) return;
+    drag.moved = true;
+    steerTo(laneAt(event.clientX));
+  });
+  field.addEventListener('pointerup', event => {
+    if (drag?.pointer !== event.pointerId) return;
+    if (drag.item === state.activeItem && canControl()) {
+      const bounds = binsRow.getBoundingClientRect();
+      if (event.clientY >= bounds.top && event.clientY <= bounds.bottom && event.clientX >= bounds.left && event.clientX <= bounds.right) {
+        dropActive(laneAt(event.clientX));
+      } else if (!drag.moved && drag.tappedPiece) rotateActive();
+    }
+    drag = null;
+  });
+  field.addEventListener('lostpointercapture', event => {
+    if (drag?.pointer === event.pointerId) drag = null;
+  });
+
+  const keyboardActions = {
+    ArrowLeft: () => moveActive(-1), a: () => moveActive(-1),
+    ArrowRight: () => moveActive(1), d: () => moveActive(1),
+    ArrowUp: rotateActive, w: rotateActive, r: rotateActive,
+    ArrowDown: () => dropActive(), s: () => dropActive(), ' ': () => dropActive(),
+    q: switchActive, e: switchActive, m: toggleMute,
+  };
+  window.addEventListener('keydown', event => {
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if (!tutorialOverlay.classList.contains('hidden')) {
+      if (key === 'Escape') closeTutorial();
+      return;
+    }
+    if (!state.running) return;
+    if (key === 'Escape' || key === 'p') {
+      if (!event.repeat) setPaused(!state.paused);
+      return;
+    }
+    if (state.paused || (key === ' ' && event.target instanceof HTMLButtonElement)) return;
+    if (!Object.hasOwn(keyboardActions, key)) return;
+    event.preventDefault();
+    if (event.repeat && ['ArrowUp', 'w', 'r', 'q', 'e', 'm'].includes(key)) return;
+    keyboardActions[key]();
+  });
+
+  let previousHeight = fieldHeight();
+  function resizeField(){
+    const height = fieldHeight();
+    if (height === 0) return;
+    state.items.forEach(item => {
+      const size = itemSize(item);
+      if (previousHeight > item.size && height !== previousHeight) {
+        item.y *= Math.max(0, height - size) / (previousHeight - item.size);
       }
-    } catch (_) {}
-    // Fast downward flick = drop.
-    if (dragY != null && e.clientY - dragY > 70) {
-      dropActive();
-      dragY = e.clientY;
-      dragMoved = true;
-    } else if (Math.abs(e.clientX - dragX) > 8) {
-      dragMoved = true;
-    }
-  });
-  function endDrag(e){
-    if (dragX == null) return;
-    // Release over the bin row sorts into the bin under the finger.
-    if (e && typeof e.clientY === 'number' && state && state.activeItem && !state.paused) {
-      try {
-        const binsRect = binsRow.getBoundingClientRect();
-        if (e.clientY >= binsRect.top - 30 && e.clientY <= binsRect.bottom + 30) {
-          const target = Math.max(0, Math.min(3, Math.floor((e.clientX - binsRect.left) / binsRect.width * 4)));
-          state.activeItem.lane = target;
-          positionItem(state.activeItem);
-          dropActive();
-          dragX = null; dragY = null;
-          return;
-        }
-        // Tap on the piece = rotate (much easier on phones).
-        const rect = state.activeItem.el.getBoundingClientRect();
-        const tappedPiece = e.clientX >= rect.left - 12 && e.clientX <= rect.right + 12 &&
-          e.clientY >= rect.top - 12 && e.clientY <= rect.bottom + 12;
-        if (tappedPiece && !dragMoved) rotateActive();
-      } catch (_) {}
-    }
-    dragX = null; dragY = null;
-  }
-  field.addEventListener('pointerup', endDrag);
-  field.addEventListener('pointercancel', ()=>{ dragX = null; dragY = null; });
-
-  bins.forEach(bin => {
-    bin.addEventListener('click', () => {
-      if (!state || !state.activeItem || state.paused) return;
-      const idx = LANES.indexOf(bin.dataset.bin);
-      state.activeItem.lane = idx;
-      positionItem(state.activeItem);
-      dropActive();
+      item.size = size;
+      positionItem(item);
     });
-  });
-
-  window.addEventListener('keydown', (e) => {
-    if (tutorialOverlay && !tutorialOverlay.classList.contains('hidden')) {
-      if (e.key === 'Escape') tutorialOverlay.classList.add('hidden');
-      if (e.key === 'Enter') tutNext.click();
-      return;
-    }
-    if (pauseOverlay && !pauseOverlay.classList.contains('hidden')) {
-      if (e.key === 'Escape' || e.key === 'p' || e.key === 'P' || e.key === 'Enter') setPaused(false);
-      return;
-    }
-    if (!state || !state.running) return;
-    if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') { setPaused(true); return; }
-    if (e.key === 'm' || e.key === 'M') {
-      state.muted = !state.muted;
-      try { localStorage.setItem('sortRushMuted', state.muted ? '1' : '0'); } catch (_) {}
-      syncMuteBtn();
-      return;
-    }
-    if (state.paused) return;
-    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveActive(-1);
-    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveActive(1);
-    else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === 'r' || e.key === 'R') rotateActive();
-    else if (e.key === ' ' || e.key === 'ArrowDown' || e.key === 's' || e.key === 'S' || e.key === 'Enter') { dropActive(); e.preventDefault(); }
-  });
+    previousHeight = height;
+  }
+  if (window.ResizeObserver) new ResizeObserver(resizeField).observe(field);
+  else window.addEventListener('resize', resizeField);
 
   resetState();
   syncMuteBtn();

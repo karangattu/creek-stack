@@ -1,58 +1,35 @@
 # Sort Rush: Save the Creek
 
-![Gameplay screenshot](assets/screenshot.png)
+![Tablet gameplay screenshot](assets/screenshot.png)
 
-Sort falling waste into four bins. Turn shaped pieces until they match the target outline. Keep the creek clean before the timer ends.
+Catch falling waste and sort it into landfill, recycling, compost, or e-waste. Keep the creek clean until the timer runs out.
 
-## Game modes
+| Mode | Rules |
+| --- | --- |
+| Kid Explorer | 90 seconds, one piece at a time, a turn count, and a highlight when lined up with the right bin |
+| Rush Racer | 75 seconds, faster pieces, no bin hints, and two pieces after the warm-up |
 
-| Mode | Players | Rules |
-| --- | --- | --- |
-| Kid Explorer | Kids | 90 seconds, one piece, clear hints, gentle landings |
-| Rush Racer | Young adults | 75 seconds, two pieces after the warm-up, faster play, fewer hints |
-
-Both modes use six misses as the pollution limit. A correct sort removes one miss. Quick sorts and combos earn more points.
-
-The game stores the best score for each mode on the device. Fonts and game art are local files. No network connection is necessary after you download the project.
+Six spills end a run. Each correct sort clears one spill. Quick drops and sorting streaks earn extra points. The game saves the best score for each mode on the device.
 
 ## How to play
 
-- Move the active piece with the arrow buttons or the left and right arrow keys.
-- Drag the piece across the play field to steer it.
-- Rotate with the rotate button, the up arrow, or a tap on the piece.
-- Match the piece to the dashed target outline when one appears.
-- Drop with the bin button, the drop button, or the space bar.
-- In Rush Racer, tap another piece or use **Q** and **E** to switch pieces.
-- Press **P** or **Escape** to pause. Press **M** to toggle sound.
+- Read the item name and choose a bin. The game uses a fixed set of sorting categories. Local waste rules can vary.
+- Compare **Now** and **Match this**. Tap **Turn**, tap the falling piece, or press **↑** to turn it clockwise. Line up the yellow tabs before dropping.
+- Tap a bin to send the piece straight there. You can also drag the piece onto a bin, or steer with **←** and **→** and then tap **Drop** or press **Space**.
+- In Rush Racer, tap the other piece, use **Switch piece**, or press **Q** or **E**. The **P** or **Escape** key pauses, and **M** toggles sound.
+
+The landscape layout keeps the falling lanes and rotation controls side by side. Portrait puts the controls below the lanes.
 
 ## Run it
 
-Open `index.html` in a browser.
-
-To serve the game locally, run this command:
-
-```sh
-python3 -m http.server --directory .
-```
-
-Then visit `http://localhost:8000`.
-
-The layout supports laptop screens and tablet screens in portrait or landscape orientation.
+Open `index.html` in a browser. For local hosting, run `python3 -m http.server --directory .` and visit `http://localhost:8000`. Artwork and fonts are bundled for offline play.
 
 ## Android APK
 
-Build the debug APK with this command:
+Install the bundled `SortRush.apk` for offline play. This build uses a different debug signing key, so Android requires a fresh install if you have the previous APK installed.
 
-```sh
-cd android && ./gradlew assembleDebug
-```
-
-Output is at `android/app/build/outputs/apk/debug/app-debug.apk` or `SortRush.apk`.
+Run `cd android && ./gradlew assembleDebug` to build from source. The output is `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Tests
 
-Run all tests with this command:
-
-```sh
-node --test tests/*.test.mjs
-```
+Run `node --test tests/*.test.mjs`.

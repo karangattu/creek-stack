@@ -3,11 +3,28 @@ import { readFile } from 'node:fs/promises';
 
 const page = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 
-assert.match(page, /\.legend-item\s*\{[^}]*color:\s*#f7fbff[^}]*text-shadow:/s, 'legend labels need a light foreground on dark cards');
-assert.match(page, /class="subtitle start-copy"/, 'the main game instruction should have a dedicated readable treatment');
-assert.match(page, /\.start-copy\s*\{[^}]*background:\s*rgba\(255,253,245,\.78\)/s, 'the main instruction needs a high-contrast backing panel');
-assert.match(page, /class="mode-card kid"/, 'the kids mode should have a dedicated high-contrast card');
-assert.match(page, /\.mode-card\s*\{[^}]*background:\s*rgba\(255,253,245,\.94\)/s, 'the kids mode card needs a light readable background');
-assert.match(page, /\.mode-card\.rush\s*\{[^}]*background:\s*#18314a[^}]*color:\s*#fff/s, 'the Rush Racer card needs dark backgrounds and light text');
+function color(selector, property) {
+  const rule = page.split(selector + ' {')[1]?.split('}')[0];
+  const value = rule?.match(new RegExp('(?:^|[;\\n])\\s*' + property + ':\\s*(#[0-9a-f]{6}|var\\(--[a-z]+\\))'))?.[1];
+  assert.ok(value, selector + ' needs an explicit ' + property);
+  return value.startsWith('var') ? color(':root', value.slice(4, -1)) : value;
+}
 
-console.log('Start-screen contrast treatments are present.');
+function luminance(hex) {
+  const [r, g, b] = hex.slice(1).match(/../g).map(channel => {
+    const srgb = parseInt(channel, 16) / 255;
+    return srgb <= .04045 ? srgb / 12.92 : ((srgb + .055) / 1.055) ** 2.4;
+  });
+  return .2126 * r + .7152 * g + .0722 * b;
+}
+
+for (const [foreground, background] of [
+  [color('.mode-card', 'color'), color('.mode-card', 'background')],
+  [color('.mode-desc', 'color'), color('.mode-card.rush', 'background')],
+  [color('#fitStatus', 'color'), color('#station', 'background')],
+  [color('#fitStatus[data-ready="true"]', 'color'), color('#station', 'background')],
+  [color('.primary', 'color'), color('.primary', 'background')],
+]) {
+  const shades = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+  assert.ok((shades[0] + .05) / (shades[1] + .05) >= 4.5, foreground + ' on ' + background);
+}

@@ -26,7 +26,7 @@ for (const elapsed of [0, 20, 50, 74]) {
 assert.match(page, /function selectActive\(/, 'players need a way to take control of another falling piece');
 assert.match(page, /function switchActive\(/, 'Rush Racer needs a piece-switch action');
 assert.match(page, /state\.items\.length < difficulty\.concurrent/, 'spawning should respect the mode concurrency limit');
-assert.match(page, /state\.mode === 'rush' && fitRotation !== 0/, 'Rush Racer rotation pieces should not start already fitted');
+assert.match(page, /fitRotation \+ 90 \* \(1 \+ Math\.floor\(Math\.random\(\) \* 3\)\)/, 'rotation pieces must start out of alignment');
 assert.match(page, /quickBonus/, 'fast correct sorts should earn a gameplay bonus');
 assert.match(page, /cancelAnimationFrame\(state\.frameId\)/, 'restarting should cancel the previous game loop');
 assert.match(page, /function fallScale\(/, 'fall speed should adapt to the visible play-field height');
@@ -34,10 +34,10 @@ assert.match(page, /function itemSize\(/, 'piece size should adapt after tablet 
 
 assert.match(page, /id="startBtn"[^>]*Start Kid Explorer mode/s, 'the kids mode should be clearly selectable');
 assert.match(page, /id="rushStartBtn"[^>]*Rush Racer mode for young adults/s, 'the young-adult mode should be clearly selectable');
-assert.match(page, /@media \(min-width: 700px\) and \(max-width: 899px\) and \(orientation: landscape\)/, 'small laptop landscapes should use the available width');
-assert.match(page, /@media \(min-width: 900px\) and \(orientation: landscape\)/, 'tablet and laptop landscapes should have a wide layout');
-assert.match(page, /@media \(max-height: 700px\) and \(orientation: landscape\)/, 'short landscape screens should use compact controls');
-assert.match(page, /#field \{ touch-action: none;/, 'tablet steering should not scroll the page');
+assert.match(page, /"hud hud" auto "arena station"/, 'landscape should put the station beside the lanes');
+assert.match(page, /"hud" auto "arena" minmax\(0, 1fr\) "station" auto/, 'portrait should put the station below the lanes');
+assert.match(page, /@media \(orientation: landscape\) and \(max-height: 500px\)/, 'short landscapes should use compact controls');
+assert.match(page, /#field \{\s*touch-action: none;/, 'tablet steering should not scroll the page');
 assert.match(page, /#app\[data-mode="rush"\] #btnSwitch \{ display: block; \}/, 'piece switching should be available in Rush Racer');
 assert.match(page, /assets\/fonts\/bungee-latin\.woff2/, 'display fonts should be bundled for offline tablet play');
 assert.match(page, /assets\/fonts\/nunito-sans-latin\.woff2/, 'body fonts should be bundled for offline tablet play');
