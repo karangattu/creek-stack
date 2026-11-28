@@ -6,19 +6,20 @@ Catch falling waste and sort it into landfill, recycling, compost, or e-waste. K
 
 | Mode | Rules |
 | --- | --- |
-| Kid Explorer | 90 seconds, one piece at a time, a turn count, and a highlight when lined up with the right bin |
+| Kid Explorer | 90 seconds, one piece at a time, one turn for Fit pieces, and a highlight when lined up with the right bin |
 | Rush Racer | 75 seconds, faster pieces, no bin hints, and two pieces after the warm-up |
 
-Six spills end a run. Each correct sort clears one spill. Quick drops and sorting streaks earn extra points. The game saves the best score for each mode on the device.
+Six active spills end a run. A correct sort clears one spill. Quick drops, specials, storm sorts, and sorting streaks earn extra points. The results screen tracks accuracy, longest streak, total spills made, specials sorted, and storm sorts. The game saves the best score for each mode on the device.
 
 ## How to play
 
-- Read the item name and choose a bin. The game uses a fixed set of sorting categories. Local waste rules can vary.
-- Compare **Now** and **Match this**. Tap **Turn**, tap the falling piece, or press **↑** to turn it clockwise. Line up the yellow tabs before dropping.
-- Tap a bin to send the piece straight there. You can also drag the piece onto a bin, or steer with **←** and **→** and then tap **Drop** or press **Space**.
+- Read the item name and tap a bin to send the piece straight there. The game uses a fixed set of sorting categories. Local waste rules can vary.
+- Pieces marked **Fit** have a yellow tab. Compare **Now** and **Match this**, then tap **Turn** or press **↑** until the tabs match. Pieces marked **Cleanup** clear up to two spills when sorted correctly.
+- A four-second warning leads into a ten-second storm surge. Pieces fall and arrive faster during the surge, and correct sorts earn extra points.
+- Use **←** and **→** to steer with a keyboard, and press **Space** to drop into the current lane.
 - In Rush Racer, tap the other piece, use **Switch piece**, or press **Q** or **E**. The **P** or **Escape** key pauses, and **M** toggles sound.
 
-The landscape layout keeps the falling lanes and rotation controls side by side. Portrait puts the controls below the lanes.
+The landscape layout puts piece information beside the falling lanes. Portrait puts it below the lanes.
 
 ## Run it
 

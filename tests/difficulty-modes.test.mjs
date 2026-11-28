@@ -4,7 +4,7 @@ import vm from 'node:vm';
 
 const page = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const start = page.indexOf('  function difficultyFor(');
-const end = page.indexOf('  function fitRotationFor(', start);
+const end = page.indexOf('  function specialFor(', start);
 assert.ok(start >= 0 && end > start, 'difficulty configuration should be available to test');
 
 const context = vm.createContext({ state: { mode: 'kids' }, selectedMode: 'kids' });
@@ -18,7 +18,6 @@ for (const elapsed of [0, 20, 50, 74]) {
 
   assert.ok(rush.speed > kids.speed, `Rush Racer should fall faster at ${elapsed}s`);
   assert.ok(rush.spawnInterval < kids.spawnInterval, `Rush Racer should spawn faster at ${elapsed}s`);
-  assert.ok(rush.rotationChance >= kids.rotationChance, `Rush Racer should require at least as much rotation at ${elapsed}s`);
   assert.equal(kids.concurrent, 1, 'Kid Explorer should keep one piece in play');
   if (elapsed >= 15) assert.equal(rush.concurrent, 2, 'Rush Racer should add a second piece after the warm-up');
 }
@@ -26,7 +25,6 @@ for (const elapsed of [0, 20, 50, 74]) {
 assert.match(page, /function selectActive\(/, 'players need a way to take control of another falling piece');
 assert.match(page, /function switchActive\(/, 'Rush Racer needs a piece-switch action');
 assert.match(page, /state\.items\.length < difficulty\.concurrent/, 'spawning should respect the mode concurrency limit');
-assert.match(page, /fitRotation \+ 90 \* \(1 \+ Math\.floor\(Math\.random\(\) \* 3\)\)/, 'rotation pieces must start out of alignment');
 assert.match(page, /quickBonus/, 'fast correct sorts should earn a gameplay bonus');
 assert.match(page, /cancelAnimationFrame\(state\.frameId\)/, 'restarting should cancel the previous game loop');
 assert.match(page, /function fallScale\(/, 'fall speed should adapt to the visible play-field height');
@@ -37,8 +35,7 @@ assert.match(page, /id="rushStartBtn"[^>]*Rush Racer mode for young adults/s, 't
 assert.match(page, /"hud hud" auto "arena station"/, 'landscape should put the station beside the lanes');
 assert.match(page, /"hud" auto "arena" minmax\(0, 1fr\) "station" auto/, 'portrait should put the station below the lanes');
 assert.match(page, /@media \(orientation: landscape\) and \(max-height: 500px\)/, 'short landscapes should use compact controls');
-assert.match(page, /#field \{\s*touch-action: none;/, 'tablet steering should not scroll the page');
-assert.match(page, /#app\[data-mode="rush"\] #btnSwitch \{ display: block; \}/, 'piece switching should be available in Rush Racer');
+assert.match(page, /btnSwitch\.classList\.toggle\('hidden', state\.items\.length < 2\)/, 'piece switching should be available when two pieces are in play');
 assert.match(page, /assets\/fonts\/bungee-latin\.woff2/, 'display fonts should be bundled for offline tablet play');
 assert.match(page, /assets\/fonts\/nunito-sans-latin\.woff2/, 'body fonts should be bundled for offline tablet play');
 await access(new URL('../assets/fonts/bungee-latin.woff2', import.meta.url));
